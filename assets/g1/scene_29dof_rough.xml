@@ -1,0 +1,13 @@
+<mujoco model="g1_29dof fixed rough course">
+  <include file="g1_29dof.xml"/>
+  <!-- +X: x=0..2 m 平地，x=2..4 m 8° 上坡，x=4 m 和 x=5.2 m 分别上 6 cm、10 cm。 -->
+  <statistic center="3 0 0.5" extent="6"/>
+  <worldbody>
+    <light pos="0 0 6" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="0 0 0.05" rgba="0.35 0.4 0.45 1"/>
+    <geom name="ramp_8deg" type="box" pos="3.006958655 0 0.091027408"
+          size="1.009827573 2.0 0.05" euler="0 -0.13962634015954636 0" rgba="0.58 0.45 0.33 1"/>
+    <geom name="step_06cm" type="box" pos="4.6 0 0.170540835" size="0.6 2.0 0.170540835" rgba="0.47 0.42 0.54 1"/>
+    <geom name="step_10cm" type="box" pos="11.6 0 0.220540835" size="6.4 2.0 0.220540835" rgba="0.55 0.45 0.64 1"/>
+  </worldbody>
+</mujoco>

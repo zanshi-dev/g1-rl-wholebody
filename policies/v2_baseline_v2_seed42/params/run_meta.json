@@ -1,0 +1,37 @@
+{
+  "task": "G1-Locomotion-Rough-BaselineV2-v0",
+  "seed": 42,
+  "num_envs": 4096,
+  "max_iterations": 3500,
+  "git_commit": "c4ed0b92099917a0fe6d97010464bac757f5c34e",
+  "git_dirty": false,
+  "payload_body": "torso_link",
+  "command_start_ranges": {
+    "lin_vel_x": [
+      -0.3,
+      0.5
+    ],
+    "lin_vel_y": [
+      -0.2,
+      0.2
+    ],
+    "ang_vel_z": [
+      -0.5,
+      0.5
+    ]
+  },
+  "command_max_ranges": {
+    "lin_vel_x": [
+      -0.8,
+      1.5
+    ],
+    "lin_vel_y": [
+      -0.5,
+      0.5
+    ],
+    "ang_vel_z": [
+      -1.2,
+      1.2
+    ]
+  }
+}
