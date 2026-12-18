@@ -48,3 +48,47 @@ if(BUILD_TESTING)
   set_target_properties(test_sim_contracts PROPERTIES BUILD_RPATH "${MUJOCO_ROOT}/lib;${ONNXRUNTIME_ROOT}/lib")
   add_test(NAME sim_contracts COMMAND test_sim_contracts "${CMAKE_CURRENT_SOURCE_DIR}/..")
 endif()
+
+# Whole-body multi-policy mathematical contracts.
+if(BUILD_TESTING)
+  add_executable(
+    test_policy_blender
+    tests/test_policy_blender.cpp
+  )
+
+  target_include_directories(
+    test_policy_blender PRIVATE include
+  )
+
+  target_compile_options(
+    test_policy_blender PRIVATE
+    -Wall -Wextra -Wpedantic
+  )
+
+  add_test(
+    NAME policy_blender
+    COMMAND test_policy_blender
+  )
+endif()
+
+if(BUILD_TESTING)
+  add_executable(
+    test_policy_registry
+    tests/test_policy_registry.cpp
+  )
+
+  target_link_libraries(
+    test_policy_registry PRIVATE g1_sim
+  )
+
+  target_compile_options(
+    test_policy_registry PRIVATE
+    -Wall -Wextra -Wpedantic
+  )
+
+  add_test(
+    NAME policy_registry
+    COMMAND test_policy_registry
+      "${CMAKE_CURRENT_SOURCE_DIR}/.."
+  )
+endif()

@@ -57,18 +57,36 @@ class ObsBuffer {
       for (const float x : raw_terms[t])
         if (!std::isfinite(x)) throw std::runtime_error("non-finite actor observation");
     }
-    std::vector<float> flattened;
-    flattened.reserve(kObservations);
+    // Process and validate every term before updating history.
+    auto processed = raw_terms;
+
+    std::size_t total_size = 0;
+
     for (std::size_t t = 0; t < terms_.size(); ++t) {
-      auto frame = raw_terms[t];
+      auto& frame = processed[t];
+
       for (std::size_t i = 0; i < frame.size(); ++i) {
-        // Isaac Lab 顺序：clip 原始观测，再乘 scale，最后进入各 term 独立历史。
-        frame[i] = static_cast<float>(terms_[t].clip[i].apply(frame[i]) * terms_[t].scale[i]);
-        if (!std::isfinite(frame[i])) throw std::runtime_error("observation scaling overflow");
+        frame[i] = static_cast<float>(
+            terms_[t].clip[i].apply(frame[i])
+            * terms_[t].scale[i]);
+
+        if (!std::isfinite(frame[i]))
+          throw std::runtime_error(
+              "observation scaling overflow");
       }
-      buffers_[t].push(frame);
+
+      total_size +=
+          terms_[t].dimension() * terms_[t].history_length;
+    }
+
+    std::vector<float> flattened;
+    flattened.reserve(total_size);
+
+    for (std::size_t t = 0; t < terms_.size(); ++t) {
+      buffers_[t].push(processed[t]);
       buffers_[t].appendFlattened(flattened);
     }
+
     return flattened;
   }
 

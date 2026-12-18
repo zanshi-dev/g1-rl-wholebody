@@ -6,10 +6,17 @@
 #include <stdexcept>
 
 namespace g1 {
-OnnxPolicy::OnnxPolicy(const std::string& path)
+OnnxPolicy::OnnxPolicy(
+    const std::string& path,
+    std::size_t observation_size)
     : env_(ORT_LOGGING_LEVEL_WARNING, "g1_sim2sim"),
-      memory_(Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)),
-      input_(kObservations) {
+      memory_(Ort::MemoryInfo::CreateCpu(
+          OrtArenaAllocator, OrtMemTypeDefault)) {
+  if (observation_size == 0 || observation_size > 8192)
+    throw std::invalid_argument("invalid observation size");
+
+  input_.resize(observation_size);
+  input_shape_[1] = static_cast<int64_t>(observation_size);
   // 单线程顺序执行并关闭忙等，避免推理线程抢占 500 Hz 物理控制。
   options_.SetIntraOpNumThreads(1);
   options_.SetInterOpNumThreads(1);
@@ -29,17 +36,21 @@ OnnxPolicy::OnnxPolicy(const std::string& path)
   const auto input_info = input_type.GetTensorTypeAndShapeInfo();
   const auto output_info = output_type.GetTensorTypeAndShapeInfo();
   if (std::string(input_name.get()) != "obs" || std::string(output_name.get()) != "actions" ||
-      input_info.GetShape() != std::vector<int64_t>{1, 480} ||
+      input_info.GetShape() != std::vector<int64_t>{1, input_shape_[1]} ||
       output_info.GetShape() != std::vector<int64_t>{1, 29} ||
       input_info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
       output_info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT)
-    throw std::runtime_error("policy signature must be float32 obs [1,480] -> actions [1,29]");
+    throw std::runtime_error(
+        "policy signature mismatch: expected float32 obs [1,"
+        + std::to_string(observation_size)
+        + "] -> actions [1,29]");
   input_tensor_ = Ort::Value::CreateTensor<float>(memory_, input_.data(), input_.size(), input_shape_.data(), 2);
   output_tensor_ = Ort::Value::CreateTensor<float>(memory_, output_.data(), output_.size(), output_shape_.data(), 2);
 }
 
 Action OnnxPolicy::infer(const std::vector<float>& observation) {
-  if (observation.size() != kObservations) throw std::invalid_argument("policy expects 480 floats");
+  if (observation.size() != input_.size())
+    throw std::invalid_argument("policy observation size mismatch");
   for (const float x : observation)
     if (!std::isfinite(x)) throw std::runtime_error("non-finite policy input");
   std::copy(observation.begin(), observation.end(), input_.begin());

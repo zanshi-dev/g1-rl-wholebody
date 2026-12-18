@@ -1,0 +1,12 @@
+Internal ctest changing into directory: /home/zanshi/work/g1-rl-wholebody/deploy_cpp/build
+Test project /home/zanshi/work/g1-rl-wholebody/deploy_cpp/build
+    Start 1: sim_contracts
+1/3 Test #1: sim_contracts ....................   Passed    1.13 sec
+    Start 2: policy_blender
+2/3 Test #2: policy_blender ...................   Passed    0.00 sec
+    Start 3: policy_registry
+3/3 Test #3: policy_registry ..................   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   1.16 sec

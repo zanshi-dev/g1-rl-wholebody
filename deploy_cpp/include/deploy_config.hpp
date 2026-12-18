@@ -38,7 +38,13 @@ struct DeployConfig {
   std::array<ClipRange, 3> command_ranges{};
   std::vector<ObservationTerm> observations;  // 保留 YAML 中的 term 顺序
 
-  static DeployConfig load(const std::string& path);
+  std::string policy_type = "locomotion";
+  std::string obs_schema = "loco_v2_term_major_v1";
+  double blend_duration_s = 0.24;
+
+  static DeployConfig load(
+      const std::string& path,
+      bool allow_motion = false);
   std::size_t observationSize() const;
 };
 

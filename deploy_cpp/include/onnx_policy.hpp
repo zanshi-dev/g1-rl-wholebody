@@ -9,7 +9,12 @@
 namespace g1 {
 class OnnxPolicy {
  public:
-  explicit OnnxPolicy(const std::string& path);
+  explicit OnnxPolicy(
+      const std::string& path,
+      std::size_t observation_size = kObservations);
+  std::size_t observationSize() const {
+    return input_.size();
+  }
   // Ort::Value 引用成员数组的内存地址，因此对象禁止复制或移动。
   OnnxPolicy(const OnnxPolicy&) = delete;
   OnnxPolicy& operator=(const OnnxPolicy&) = delete;

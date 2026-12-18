@@ -70,9 +70,43 @@ const std::array<std::string, kJoints>& sdkJointNames() {
   return names;
 }
 
-DeployConfig DeployConfig::load(const std::string& path) {
+DeployConfig DeployConfig::load(
+    const std::string& path, bool allow_motion) {
   const auto root = YAML::LoadFile(path);
   DeployConfig c;
+
+  if (root["policy_type"]) {
+    c.policy_type = root["policy_type"].as<std::string>();
+  }
+
+  const bool motion = c.policy_type == "motion_track";
+
+  if (!motion && c.policy_type != "locomotion")
+    throw std::runtime_error("unsupported policy_type");
+
+  if (motion && !allow_motion)
+    throw std::runtime_error(
+        "motion_track requires multi-policy runtime");
+
+  if (motion && !root["obs_schema"])
+    throw std::runtime_error("motion_track requires obs_schema");
+
+  if (root["obs_schema"])
+    c.obs_schema = root["obs_schema"].as<std::string>();
+
+  const std::string expected_schema = motion
+      ? "motion_track_term_major_v1"
+      : "loco_v2_term_major_v1";
+
+  if (c.obs_schema != expected_schema)
+    throw std::runtime_error("unsupported obs_schema");
+
+  if (root["blend_duration_s"])
+    c.blend_duration_s = finiteNumber(
+        root["blend_duration_s"], "blend_duration_s");
+
+  if (std::abs(c.blend_duration_s - 0.24) > 1e-9)
+    throw std::runtime_error("blend duration must be 0.24 s");
   c.step_dt = finiteNumber(root["step_dt"], "step_dt");
   if (c.step_dt < kPhysicsDt || c.step_dt > 10.0)
     throw std::runtime_error("step_dt must be between 0.002 and 10 seconds");
@@ -151,16 +185,68 @@ DeployConfig DeployConfig::load(const std::string& path) {
       if (ranges[keys[i]] && !ranges[keys[i]].IsNull()) c.command_ranges[i] = range(ranges[keys[i]], keys[i]);
   }
 
-  const std::map<std::string, std::size_t> dimensions = {
-      {"base_ang_vel", 3}, {"projected_gravity", 3}, {"velocity_commands", 3},
-      {"joint_pos_rel", 29}, {"joint_vel_rel", 29}, {"last_action", 29}};
+  if (motion) {
+    if (!root["joint_names"])
+      throw std::runtime_error(
+          "motion_track requires explicit SDK joint names");
+
+    const auto action_names = action["joint_names"];
+
+    if (!action_names.IsSequence() ||
+        action_names.size() != kJoints)
+      throw std::runtime_error(
+          "motion_track requires action joint names");
+
+    for (std::size_t p = 0; p < kJoints; ++p) {
+      if (action_names[p].as<std::string>() !=
+          c.joint_names[c.joint_ids_map[p]])
+        throw std::runtime_error("action joint order mismatch");
+    }
+  }
+
+  std::map<std::string, std::size_t> dimensions = {
+      {"base_ang_vel", 3},
+      {"projected_gravity", 3},
+      {"joint_pos_rel", 29},
+      {"joint_vel_rel", 29},
+      {"last_action", 29}
+  };
+
+  if (motion) {
+    dimensions["q_ref_preview"] = 87;
+    dimensions["qdot_ref_preview"] = 87;
+    dimensions["anchor_orientation_6d"] = 6;
+  } else {
+    dimensions["velocity_commands"] = 3;
+  }
+
   const auto observations = root["observations"];
-  if (!observations.IsMap() || observations.size() != dimensions.size())
-    throw std::runtime_error("observations must contain exactly the six supported actor terms");
+
+  if (!observations.IsMap() ||
+      observations.size() != dimensions.size())
+    throw std::runtime_error(
+        "actor observation schema term count mismatch");
+
+  const std::array<std::string, 8> motion_term_order = {
+      "base_ang_vel",
+      "projected_gravity",
+      "joint_pos_rel",
+      "joint_vel_rel",
+      "last_action",
+      "q_ref_preview",
+      "qdot_ref_preview",
+      "anchor_orientation_6d"
+  };
+
   std::set<std::string> terms;
   for (const auto& entry : observations) {
     ObservationTerm term;
     term.name = entry.first.as<std::string>();
+
+    if (motion &&
+        term.name != motion_term_order.at(c.observations.size()))
+      throw std::runtime_error(
+          "motion_track observation term order mismatch");
     const auto dim = dimensions.find(term.name);
     if (dim == dimensions.end() || !terms.insert(term.name).second)
       throw std::runtime_error("unknown or duplicate observation term: " + term.name);
@@ -169,10 +255,22 @@ DeployConfig DeployConfig::load(const std::string& path) {
     const int history = entry.second["history_length"].as<int>();
     if (history < 1 || history > static_cast<int>(kObservations))
       throw std::runtime_error(term.name + ".history_length must be in 1..480");
+    if (motion && history != 1)
+      throw std::runtime_error(
+          "motion_track v1 requires history_length=1");
+
     term.history_length = static_cast<std::size_t>(history);
     c.observations.push_back(std::move(term));
   }
-  if (c.observationSize() != kObservations) throw std::runtime_error("observation size must equal 480");
+  const std::size_t expected_size =
+      motion ? 273 : kObservations;
+
+  if (c.observationSize() != expected_size)
+    throw std::runtime_error("observation size mismatch");
+
+  if (motion && c.decimation != 10)
+    throw std::runtime_error(
+        "motion_track requires 50 Hz control");
   return c;
 }
 
