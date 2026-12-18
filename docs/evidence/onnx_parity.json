@@ -1,0 +1,21 @@
+{
+  "python_onnxruntime": "1.22.0",
+  "seed": 42,
+  "samples_per_policy": 128,
+  "atol": 1e-05,
+  "rtol": 1e-05,
+  "policies": {
+    "day1_smoke": {
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0,
+      "rmse": 0.0,
+      "passed": true
+    },
+    "v2_baseline_v2_seed42": {
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0,
+      "rmse": 0.0,
+      "passed": true
+    }
+  }
+}

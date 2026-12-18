@@ -1,0 +1,23 @@
+{
+  "termination": "duration_reached",
+  "survival_s": 10,
+  "rmse_vx": 0.06175968281,
+  "rmse_vy": 0.04735623115,
+  "rmse_wz": 0.1341244176,
+  "onnx_mean_us": 43.368468,
+  "onnx_p99_us": 141.019,
+  "peak_torque_sat_ratio": 0,
+  "mean_swing_foot_clearance_m": 0.03333620309,
+  "mean_peak_swing_clearance_m": 0.05428355896,
+  "max_foot_z_m": 0.09674341051,
+  "push_impulse_ns": 0,
+  "leg_torque_sat_ratio": 0,
+  "peak_torque_util": 0.5412296607,
+  "cot": null,
+  "mech_power_w": 144.2297568,
+  "torque_rate_rms": 820.6006824,
+  "all_torque_sat_ratio": 0,
+  "gait_si_duty_pct": 0.9985022466,
+  "gait_si_grf_pct": 0.6453876301,
+  "foot_slip_mps": 0.100378777
+}
