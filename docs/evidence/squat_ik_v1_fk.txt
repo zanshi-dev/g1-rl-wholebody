@@ -1,0 +1,50 @@
+
+=== MOTION ===
+File: motion/processed/squat_ik_v1.npz
+Frames: 251
+FPS: 50.0
+FK samples: 251
+
+=== JOINT LIMITS ===
+Max excess rad: 0.0
+Violation ratio: 0.0
+
+=== THREE-WAY FK COMPARISON ===
+NPZ vs Pinocchio         mean=0.000133 mm max=0.000537 mm
+NPZ vs MuJoCo            mean=0.000009 mm max=0.000058 mm
+Pinocchio vs MuJoCo      mean=0.000127 mm max=0.000527 mm
+
+=== LOCAL TRANSLATION DIFFERENCES ===
+MuJoCo - Pinocchio, parent-frame coordinates
+
+=== PER-BODY WORLD POSITION ERROR ===
+right_wrist_yaw_link           mean=0.000527 max=0.000527 mm
+left_wrist_yaw_link            mean=0.000527 max=0.000527 mm
+right_wrist_pitch_link         mean=0.000466 max=0.000466 mm
+left_wrist_pitch_link          mean=0.000466 max=0.000466 mm
+right_wrist_roll_link          mean=0.000416 max=0.000416 mm
+left_wrist_roll_link           mean=0.000416 max=0.000416 mm
+right_elbow_link               mean=0.000279 max=0.000279 mm
+left_elbow_link                mean=0.000279 max=0.000279 mm
+right_shoulder_yaw_link        mean=0.000164 max=0.000164 mm
+left_shoulder_yaw_link         mean=0.000164 max=0.000164 mm
+left_shoulder_roll_link        mean=0.000038 max=0.000038 mm
+right_shoulder_roll_link       mean=0.000038 max=0.000038 mm
+right_knee_link                mean=0.000005 max=0.000005 mm
+right_ankle_pitch_link         mean=0.000005 max=0.000005 mm
+right_ankle_roll_link          mean=0.000005 max=0.000005 mm
+left_ankle_roll_link           mean=0.000005 max=0.000005 mm
+left_ankle_pitch_link          mean=0.000005 max=0.000005 mm
+left_knee_link                 mean=0.000005 max=0.000005 mm
+left_hip_yaw_link              mean=0.000002 max=0.000002 mm
+right_hip_yaw_link             mean=0.000002 max=0.000002 mm
+left_hip_roll_link             mean=0.000000 max=0.000000 mm
+right_hip_roll_link            mean=0.000000 max=0.000000 mm
+torso_link                     mean=0.000000 max=0.000000 mm
+left_shoulder_pitch_link       mean=0.000000 max=0.000000 mm
+right_shoulder_pitch_link      mean=0.000000 max=0.000000 mm
+waist_roll_link                mean=0.000000 max=0.000000 mm
+waist_yaw_link                 mean=0.000000 max=0.000000 mm
+right_hip_pitch_link           mean=0.000000 max=0.000000 mm
+left_hip_pitch_link            mean=0.000000 max=0.000000 mm
+pelvis                         mean=0.000000 max=0.000000 mm

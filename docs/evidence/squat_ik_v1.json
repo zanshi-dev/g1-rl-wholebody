@@ -1,0 +1,33 @@
+{
+  "source": "synthetic_constrained_ik",
+  "quaternion_order": "wxyz",
+  "depth_m": 0.2,
+  "urdf_sha256": "e1dc89366bf96aa33ba4ef211884f6d81320ddd2ac6f8b1ad82986e64008be31",
+  "scene_sha256": "e254f11acce2ec6f6efa5bf9b15e288bbd0ca29aeeabb1e1d0fea92f65436bbf",
+  "velocity_method": "finite_difference_50hz",
+  "metrics": {
+    "frames": 251,
+    "fps": 50,
+    "duration_s": 5.0,
+    "pelvis_drop_m": 0.19999998807907104,
+    "max_foot_position_error_m": 8.749261882081044e-06,
+    "max_foot_rotation_error_deg": 0.0038220748736256796,
+    "max_sole_ground_error_m": 1.674331857447111e-05,
+    "min_com_support_margin_m": 0.08381932536467247,
+    "joint_limit_excess_rad": 0.0,
+    "max_joint_speed_rad_s": 1.616618037223816,
+    "max_velocity_limit_ratio": 0.0808309018611908,
+    "max_nonfoot_ground_penetration_m": 0.0,
+    "max_self_penetration_m": 0.0
+  },
+  "checks": {
+    "foot_position": true,
+    "foot_rotation": true,
+    "ground_alignment": true,
+    "com_margin": true,
+    "joint_limits": true,
+    "joint_speed": true,
+    "body_ground_collision": true,
+    "self_collision": true
+  }
+}
