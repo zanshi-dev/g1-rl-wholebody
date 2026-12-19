@@ -65,7 +65,10 @@ from g1_wholebody.tracking_env import MotionTrackingEnv
 from g1_wholebody.tracking_env_cfg import MotionTrackingEnvCfg
 from g1_wholebody.ppo_cfg import MotionTrackingPPORunnerCfg
 
-from g1_wholebody.motion_reference import POLICY_JOINT_NAMES
+from g1_wholebody.motion_reference import (
+    POLICY_JOINT_NAMES,
+    ReferenceActionRangeError,
+)
 from g1_wholebody.export_actor import export_actor
 
 
@@ -195,27 +198,26 @@ def main():
         )
     )
 
-    raw_env = MotionTrackingEnv(cfg)
+    metadata_path = log_dir / "run_metadata.json"
+    action_metadata = {
+        "motion_file": cfg.motion_file,
+        "action_scale": cfg.action_scale,
+        "action_clip": cfg.action_clip,
+    }
 
     try:
-        env = TrackingVecEnv(
-            raw_env,
-            clip_actions=None,
+        raw_env = MotionTrackingEnv(cfg)
+    except ReferenceActionRangeError as error:
+        metadata_path.write_text(
+            json.dumps({
+                **action_metadata,
+                "reference_max_required_action": error.max_required_action,
+                "reference_action_range_error": str(error),
+            }, indent=2)
         )
+        raise
 
-        obs = env.get_observations()
-
-        assert obs["policy"].shape == (
-            args.num_envs, 273
-        )
-
-        assert obs["critic"].shape == (
-            args.num_envs, 478
-        )
-
-        assert torch.isfinite(obs["policy"]).all()
-        assert torch.isfinite(obs["critic"]).all()
-
+    try:
         metadata = {
             "git_commit": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"],
@@ -244,8 +246,8 @@ def main():
             "default_joint_pos":
                 raw_env.default_joint_pos[0].cpu().tolist(),
 
-            "action_scale": cfg.action_scale,
-            "action_clip": cfg.action_clip,
+            **action_metadata,
+            "reference_max_required_action": raw_env.reference_max_required_action,
 
             "observation_scales":
                 raw_env.obs_scales,
@@ -257,16 +259,32 @@ def main():
             "critic_dim": 478,
             "action_dim": 29,
 
-            "motion_file": cfg.motion_file,
-
             "motion_sha256": hashlib.sha256(
                 Path(cfg.motion_file).read_bytes()
             ).hexdigest(),
         }
 
-        (log_dir / "run_meta.json").write_text(
+        metadata_path.write_text(
             json.dumps(metadata, indent=2)
         )
+
+        env = TrackingVecEnv(
+            raw_env,
+            clip_actions=None,
+        )
+
+        obs = env.get_observations()
+
+        assert obs["policy"].shape == (
+            args.num_envs, 273
+        )
+
+        assert obs["critic"].shape == (
+            args.num_envs, 478
+        )
+
+        assert torch.isfinite(obs["policy"]).all()
+        assert torch.isfinite(obs["critic"]).all()
 
         print("\n=== TRAINING CONTRACT ===")
 

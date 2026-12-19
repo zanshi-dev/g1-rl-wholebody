@@ -1,9 +1,13 @@
 """Validated, batched 50 Hz motion references."""
 
+import logging
 from pathlib import Path
 
 import numpy as np
 import torch
+
+
+logger = logging.getLogger(__name__)
 
 
 POLICY_JOINT_NAMES = (
@@ -37,6 +41,12 @@ POLICY_JOINT_NAMES = (
     "left_wrist_yaw_joint",
     "right_wrist_yaw_joint",
 )
+
+
+class ReferenceActionRangeError(ValueError):
+    def __init__(self, message, max_required_action):
+        super().__init__(message)
+        self.max_required_action = max_required_action
 
 
 class MotionReference:
@@ -148,6 +158,35 @@ class MotionReference:
         self.preview_offsets = torch.arange(
             3, dtype=torch.long, device=self.device
         )
+
+    def validate_action_range(self, default_joint_pos, action_scale, action_clip):
+        """Return the peak action magnitude across reference frames and defaults."""
+        # The largest deviation per joint occurs at opposite extrema.
+        ref_min, ref_max = torch.aminmax(self.joint_pos, dim=0)
+        default_min, default_max = torch.aminmax(
+            default_joint_pos.reshape(-1, len(POLICY_JOINT_NAMES)), dim=0
+        )
+        max_required_action = (
+            torch.maximum(ref_max - default_min, default_max - ref_min).amax()
+            / action_scale
+        ).item()
+
+        if max_required_action > action_clip:
+            raise ReferenceActionRangeError(
+                f"Reference {self.path} requires action magnitude "
+                f"{max_required_action:.6g}, exceeding action_clip={action_clip:g}",
+                max_required_action,
+            )
+
+        warning_threshold = 0.85 * action_clip
+        if max_required_action > warning_threshold:
+            logger.warning(
+                "Reference %s requires action magnitude %.6g, above 85%% of "
+                "action_clip=%g (threshold=%g)",
+                self.path, max_required_action, action_clip, warning_threshold,
+            )
+
+        return max_required_action
 
     def clamp_frames(self, frame_ids):
         if frame_ids.dtype != torch.long:

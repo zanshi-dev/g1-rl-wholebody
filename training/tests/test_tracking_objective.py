@@ -115,6 +115,30 @@ class TrackingTests(unittest.TestCase):
                 rtol=0,
             )
 
+    def test_body_velocity_targets_follow_actual_heading(self):
+        target = replace(
+            self.state,
+            lin_vel=self.state.lin_vel + torch.tensor([1., -2., 0.3]),
+            ang_vel=self.state.ang_vel + torch.tensor([-3., 1., 0.4]),
+        )
+        heading = yaw_quat(torch.tensor([0.4, -1.6, 2.7, -3.0]))
+        actual = align_reference(target, heading, torch.zeros(self.N, 3))
+        world_yaw = yaw_quat(torch.tensor([-2.8, 1.9, 0.5, -1.1]))
+        translation = torch.zeros(self.N, 3)
+
+        for measured, reference in (
+            (actual, target),
+            (
+                align_reference(actual, world_yaw, translation),
+                align_reference(target, world_yaw, translation),
+            ),
+        ):
+            errors = tracking_errors(measured, reference)
+            for name in ("body_linear_velocity", "body_angular_velocity"):
+                torch.testing.assert_close(
+                    errors[name].sqrt(), torch.zeros(self.N), atol=1e-5, rtol=0
+                )
+
     def test_xy_drift_separation(self):
         shift = torch.tensor([0.2, -0.1, 0.])
 
@@ -199,12 +223,12 @@ class TrackingTests(unittest.TestCase):
 
         torch.testing.assert_close(
             terms["action_rate"],
-            torch.full((self.N,), -0.1),
+            torch.full((self.N,), -0.03 * 29),
         )
 
         torch.testing.assert_close(
             bad,
-            torch.full((self.N,), 4.4),
+            torch.full((self.N,), 3.63),
         )
 
     def test_failure_detection(self):

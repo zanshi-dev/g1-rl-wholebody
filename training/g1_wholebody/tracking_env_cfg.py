@@ -68,7 +68,7 @@ class MotionTrackingEnvCfg(DirectRLEnvCfg):
     )
 
     action_scale: float = 0.25
-    action_clip: float = 5.0
+    action_clip: float = 10.0
 
     uniform_rsi: bool = True
     randomize_heading: bool = True

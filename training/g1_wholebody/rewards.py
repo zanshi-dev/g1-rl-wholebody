@@ -54,7 +54,7 @@ class RewardCfg:
     body_lin_vel_weight: float = 1.0
     body_ang_vel_weight: float = 1.0
 
-    action_rate_weight: float = 0.1
+    action_rate_weight: float = 0.03
     joint_limit_weight: float = 10.0
 
 
@@ -143,6 +143,10 @@ def reanchor_body_poses(actual, target):
         target.quat[:, 0],
     )[:, None, :]
 
+    return _reanchor_body_poses(actual, target, yaw)
+
+
+def _reanchor_body_poses(actual, target, yaw):
     origin = torch.cat((
         actual.pos[:, 0, :2],
         target.pos[:, 0, 2:3],
@@ -164,9 +168,16 @@ def squared_norm(x):
 
 
 def tracking_errors(actual, target):
-    target_pos, target_quat = reanchor_body_poses(
-        actual, target
+    yaw = heading_alignment(
+        actual.quat[:, 0],
+        target.quat[:, 0],
+    )[:, None, :]
+
+    target_pos, target_quat = _reanchor_body_poses(
+        actual, target, yaw
     )
+    target_lin_vel = quat_rotate(yaw, target.lin_vel[:, 1:])
+    target_ang_vel = quat_rotate(yaw, target.ang_vel[:, 1:])
 
     return {
         "anchor_position": squared_norm(
@@ -185,13 +196,12 @@ def tracking_errors(actual, target):
             actual.quat[:, 1:], target_quat
         ).square().mean(dim=1),
 
-        # Velocity targets use the fixed episode alignment.
         "body_linear_velocity": squared_norm(
-            actual.lin_vel[:, 1:] - target.lin_vel[:, 1:]
+            actual.lin_vel[:, 1:] - target_lin_vel
         ).mean(dim=1),
 
         "body_angular_velocity": squared_norm(
-            actual.ang_vel[:, 1:] - target.ang_vel[:, 1:]
+            actual.ang_vel[:, 1:] - target_ang_vel
         ).mean(dim=1),
     }
 
@@ -234,11 +244,9 @@ def tracking_reward(
         for name, sigma, weight in specifications
     }
 
-    # Mean reduction keeps the penalty independent
-    # of the number of action dimensions.
     terms["action_rate"] = (
         -cfg.action_rate_weight
-        * (action - previous_action).square().mean(dim=-1)
+        * (action - previous_action).square().sum(dim=-1)
     )
 
     lower = soft_joint_limits[..., 0]

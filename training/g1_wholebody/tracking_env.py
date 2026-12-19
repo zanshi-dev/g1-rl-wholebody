@@ -10,12 +10,12 @@ from isaaclab.envs import DirectRLEnv
 from .motion_reference import (
     MotionReference,
     POLICY_JOINT_NAMES,
+    ReferenceActionRangeError,
 )
 
 from .observations import (
     build_actor_terms,
     pack_actor_terms,
-    heading_alignment,
     yaw_quat,
     quat_conjugate,
     quat_mul,
@@ -82,6 +82,14 @@ class MotionTrackingEnv(DirectRLEnv):
                 :, self.policy_ids
             ].clone()
         )
+
+        try:
+            self.reference_max_required_action = self.motion.validate_action_range(
+                self.default_joint_pos, cfg.action_scale, cfg.action_clip
+            )
+        except ReferenceActionRangeError:
+            self.close()
+            raise
 
         N = self.num_envs
 
@@ -302,7 +310,7 @@ class MotionTrackingEnv(DirectRLEnv):
             self.nonfinite_reward,
             torch.full_like(reward, -5.5),
             reward,
-        )
+        ) * self.step_dt
 
     def _get_dones(self):
         failed = failure_mask(
@@ -325,12 +333,12 @@ class MotionTrackingEnv(DirectRLEnv):
             self.frame_ids >= self.motion.num_frames - 1
         ) & (~failed)
 
-        terminated = failed | completed
+        terminated = failed
 
-        truncated = (
-            self.episode_length_buf
-            >= self.max_episode_length - 1
-        ) & (~terminated)
+        truncated = completed | (
+            (self.episode_length_buf >= self.max_episode_length - 1)
+            & (~failed)
+        )
 
         self.last_failed = failed
         self.last_completed = completed
@@ -380,9 +388,15 @@ class MotionTrackingEnv(DirectRLEnv):
             :, anchor_id
         ]
 
+        ref_xy0 = ref_root_pos.clone()
+        ref_xy0[:, 2] = 0.0
+        aligned_xy0 = quat_rotate(rotation, ref_xy0)
+        env_origins = self.scene.env_origins[env_ids]
+
         root_pos = (
             quat_rotate(rotation, ref_root_pos)
-            + self.scene.env_origins[env_ids]
+            - aligned_xy0
+            + env_origins
         )
 
         root_quat = quat_mul(
@@ -399,13 +413,8 @@ class MotionTrackingEnv(DirectRLEnv):
             reference["body_ang_vel_w"][:, anchor_id],
         )
 
-        self.alignment[env_ids] = heading_alignment(
-            root_quat, ref_root_quat
-        )
-
-        self.translation[env_ids] = (
-            self.scene.env_origins[env_ids]
-        )
+        self.alignment[env_ids] = rotation
+        self.translation[env_ids] = env_origins - aligned_xy0
 
         self.robot.write_root_link_pose_to_sim(
             torch.cat((root_pos, root_quat), dim=-1),
