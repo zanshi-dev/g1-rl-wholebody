@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "fps": 50,
+  "quaternion_order": "wxyz",
+  "duration_definition": "(frames - 1) / fps",
+  "source_pipeline": {
+    "gmr_commit": "25f56db79ac411258b377b6d4ccba0c8ff3372ac",
+    "cleaner_repo_commit": "c4ed0b92099917a0fe6d97010464bac757f5c34e",
+    "cleaner": "scripts/motion/clean_and_export_npz.py",
+    "urdf_sha256": "e1dc89366bf96aa33ba4ef211884f6d81320ddd2ac6f8b1ad82986e64008be31",
+    "mjcf_sha256": "423e28bd718b19f7a65cda539b6f794ddbb268b4b9bdbd85f4bd982b30729617",
+    "steps": "Use cleaned NPZ slices or GMR positions resampled from 30 Hz with CubicSpline and SLERP. Center initial root XY. Clamp to the float32-representable URDF and MJCF hard-limit intersection, recompute segment-local velocities and Pinocchio FK, and apply the existing local ground estimator. Replay each exported frame in MuJoCo with static kinematics."
+  },
+  "action_contract": {
+    "default_joint_pos_source": "policies/v2_baseline_v2_seed42/params/deploy.yaml",
+    "default_joint_pos_source_sha256": "1ed3eb9df775e3f1c0acb36a89acb943e675044d4e28deeea9ad67b299cdebfa",
+    "action_scale": 0.25,
+    "action_clip": 10.0,
+    "max_clip_fraction": 0.85
+  },
+  "validation": {
+    "penetration": "Per-frame maximum of deepest of 8 sole spheres below z=0, non-foot floor contacts, and self contacts in the compiled MJCF.",
+    "slip": "Mean world XY speed of the lowest sole sphere surface point in project-one stance interior (sole <= 15 mm, abs(vertical velocity) <= 0.15 m/s; omit stance endpoints).",
+    "fk": "All frames; 11 non-anchor tracked bodies and all 4 sphere centers per foot; compare Pinocchio reference positions to independent MuJoCo static replay.",
+    "soft_joint_limit_factor": 0.9
+  },
+  "inventory": {
+    "lafan1_bvh_files": 77,
+    "lafan1_bvh_by_take_family": {
+      "aiming": 5,
+      "dance": 8,
+      "fallAndGetUp": 6,
+      "fight": 3,
+      "fightAndSports": 2,
+      "ground": 5,
+      "jumps": 3,
+      "multipleActions": 4,
+      "obstacles": 17,
+      "push": 1,
+      "pushAndFall": 2,
+      "pushAndStumble": 3,
+      "run": 4,
+      "sprint": 2,
+      "walk": 12
+    },
+    "project_one_npz": {
+      "50hz": {
+        "count": 4,
+        "take_families": {
+          "aiming": 1,
+          "run": 2,
+          "walk": 1
+        }
+      },
+      "50hz_v2": {
+        "count": 125,
+        "take_families": {
+          "run": 15,
+          "sprint": 20,
+          "walk": 90
+        }
+      }
+    },
+    "verified_categories": [
+      "walk",
+      "turn",
+      "high_knee",
+      "lunge"
+    ],
+    "squat_fallback": {
+      "status": "temporary_ik_fallback",
+      "source": "squat_ik_v1.npz",
+      "reason": "The four multipleActions takes yielded no passing planted squat. Two short crouches in dance1_subject3 were retargeted and screened, with no qualifying 4\u20138 s planted squat segment."
+    },
+    "other_categories": {
+      "crouch": "Two brief crouches verified in dance1_subject3; no standalone cleaned segment.",
+      "dance": "Eight labeled BVH takes.",
+      "fight": "Three fight and two fightAndSports BVH takes; inventory only.",
+      "kick": "No dedicated labeled clip or separately verified candidate.",
+      "reach": "Five aiming BVH takes; a standalone arm-reach segment was not qualified."
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "walk_natural",
+      "file": "walk_natural.npz",
+      "category": "walk",
+      "difficulty_tier": "easy",
+      "description": "Straight natural walking; kept for H4 contact timing and gait phase analysis.",
+      "duration_s": 4.3,
+      "frames": 216,
+      "max_required_action": 4.832505464553833,
+      "penetration_p95_mm": 10.459794910862168,
+      "penetration_max_mm": 16.351579073368896,
+      "slip_mean_mps": 0.03002187202507578,
+      "slip_p95_mps": 0.06727284916079525,
+      "slip_samples": 188,
+      "max_soft_limit_excess_rad": 0.0368063383460997,
+      "joint_limit_violation_ratio": 0.0,
+      "tracked_bodies_fk_max_mm": 0.0005845331025438497,
+      "sole_spheres_fk_max_mm": 0.00019152930824489422,
+      "tracked_body_orientation_fk_max_deg": 8.800654550453238e-05,
+      "sole_penetration_max_mm": 10.709432599364032,
+      "nonfoot_ground_penetration_max_mm": 0.0,
+      "self_penetration_max_mm": 16.351579073368896,
+      "source": {
+        "asset": "walk1_subject1_seg010.npz",
+        "asset_sha256": "bb516e05676b6681fc5279b02b165b14f825cce018ffea5f4a709d20bb011394",
+        "asset_frames_50hz": [
+          309,
+          525
+        ],
+        "bvh": "walk1_subject1.bvh",
+        "bvh_sha256": "4c9d591f323ffa660d9de6ef20c5d7077e66b2102a009feedf01afa22a6fbc73",
+        "library": "g1-rl-locomotion/logs/motion/lafan1_gmr/50hz_v2",
+        "raw_resampled_frames_50hz": [
+          10133,
+          10349
+        ],
+        "bvh_start_s": 202.72666666666666,
+        "kind": "lafan1_retarget",
+        "real_motion": true
+      },
+      "endpoint_pelvis_z_m": [
+        0.7463043928146362,
+        0.7693435549736023
+      ],
+      "endpoint_tilt_deg": [
+        4.9147114718504055,
+        4.326945299043256
+      ],
+      "endpoint_nearest_sole_ground_mm": [
+        -1.8344367077235924,
+        8.27205772790195
+      ],
+      "endpoint_max_joint_speed_rad_s": [
+        6.380178928375244,
+        2.815523862838745
+      ],
+      "max_joint_speed_rad_s": 8.443343162536621,
+      "yaw_change_deg": -4.277981403033962,
+      "root_xy_excursion_m": 3.7870151958164033,
+      "pelvis_drop_from_endpoints_m": 0.016522228717803955,
+      "stance_other_foot_lift_max_m": 0.06830269796129218,
+      "high_single_support_max_s": 0.0,
+      "peak_grounded_bilateral_knee_rad": 0.7233598232269287,
+      "peak_grounded_fore_aft_split_m": 0.6390322464429887,
+      "grounded_lunge_frames": 0,
+      "sha256": "2228ba08f7ac21916c19eacd76a92c33959879cdf9f9d8e16c305c7d8c0f1179",
+      "min_pelvis_height_m": 0.7297821640968323,
+      "max_wrist_local_height_m": -0.03328168080263398,
+      "max_forward_speed_mps": 1.0945273459856657
+    },
+    {
+      "clip_id": "turn_180",
+      "file": "turn_180.npz",
+      "category": "turn",
+      "difficulty_tier": "medium",
+      "description": "Near-180-degree step turn from the cleaned walking corpus.",
+      "duration_s": 6.0,
+      "frames": 301,
+      "max_required_action": 4.581942558288574,
+      "penetration_p95_mm": 6.744208813122116,
+      "penetration_max_mm": 15.240667652493027,
+      "slip_mean_mps": 0.03152311819330657,
+      "slip_p95_mps": 0.08618782510732985,
+      "slip_samples": 510,
+      "max_soft_limit_excess_rad": 0.07155800412455782,
+      "joint_limit_violation_ratio": 0.0,
+      "tracked_bodies_fk_max_mm": 0.0005613823350187376,
+      "sole_spheres_fk_max_mm": 2.59431245775472e-05,
+      "tracked_body_orientation_fk_max_deg": 8.752485256921278e-05,
+      "sole_penetration_max_mm": 15.240667652493027,
+      "nonfoot_ground_penetration_max_mm": 0.0,
+      "self_penetration_max_mm": 0.0,
+      "source": {
+        "asset": "walk3_subject1_seg003.npz",
+        "asset_sha256": "5c404f57d0abd6a090f082ed08f15fa21f66dcbffce8d65215720f6f0c531977",
+        "asset_frames_50hz": [
+          325,
+          626
+        ],
+        "bvh": "walk3_subject1.bvh",
+        "bvh_sha256": "b5b6d11093ca52a24f34466098c97e413170bc1c71c10f7bac02d11febb24cb1",
+        "library": "g1-rl-locomotion/logs/motion/lafan1_gmr/50hz_v2",
+        "raw_resampled_frames_50hz": [
+          3037,
+          3338
+        ],
+        "bvh_start_s": 60.80666666666667,
+        "kind": "lafan1_retarget",
+        "real_motion": true
+      },
+      "endpoint_pelvis_z_m": [
+        0.7883937954902649,
+        0.7766392230987549
+      ],
+      "endpoint_tilt_deg": [
+        5.134690671931811,
+        7.225191780777005
+      ],
+      "endpoint_nearest_sole_ground_mm": [
+        -1.270224226849667,
+        -1.7694820946693124
+      ],
+      "endpoint_max_joint_speed_rad_s": [
+        6.526619911193848,
+        5.422024250030518
+      ],
+      "max_joint_speed_rad_s": 8.614411354064941,
+      "yaw_change_deg": 179.64817030414645,
+      "root_xy_excursion_m": 0.44365713683056135,
+      "pelvis_drop_from_endpoints_m": 0.021123945713043213,
+      "stance_other_foot_lift_max_m": 0.04310985860995387,
+      "high_single_support_max_s": 0.0,
+      "peak_grounded_bilateral_knee_rad": 0.6210048794746399,
+      "peak_grounded_fore_aft_split_m": 0.22860886929497926,
+      "grounded_lunge_frames": 0,
+      "sha256": "4c999237b98f4c1aba03f09d5433afafff77d4f21797efc0dde9447f796b181d",
+      "min_pelvis_height_m": 0.7555152773857117,
+      "max_wrist_local_height_m": -0.008893778011981174,
+      "max_forward_speed_mps": 0.48163349512987014
+    },
+    {
+      "clip_id": "squat_stand",
+      "file": "squat_stand.npz",
+      "category": "squat",
+      "difficulty_tier": "medium",
+      "description": "Temporary fallback from the verified constrained IK squat; no real squat candidate passed.",
+      "duration_s": 5.0,
+      "frames": 251,
+      "max_required_action": 5.462120294570923,
+      "penetration_p95_mm": 0.0,
+      "penetration_max_mm": 0.0,
+      "slip_mean_mps": 3.22589326052568e-06,
+      "slip_p95_mps": 9.799534717860395e-06,
+      "slip_samples": 498,
+      "max_soft_limit_excess_rad": 0.06001556411361697,
+      "joint_limit_violation_ratio": 0.0,
+      "tracked_bodies_fk_max_mm": 0.0005320746701681345,
+      "sole_spheres_fk_max_mm": 2.8960302715518234e-05,
+      "tracked_body_orientation_fk_max_deg": 8.264995006895221e-05,
+      "sole_penetration_max_mm": 0.0,
+      "nonfoot_ground_penetration_max_mm": 0.0,
+      "self_penetration_max_mm": 0.0,
+      "source": {
+        "asset": "squat_ik_v1.npz",
+        "asset_sha256": "6e1b42c18f3526a8040c30a6cfcb14a8a6c426ded0c20f26357b7ffb1c2b6505",
+        "asset_frames_50hz": [
+          0,
+          251
+        ],
+        "kind": "synthetic_constrained_ik",
+        "real_motion": false
+      },
+      "endpoint_pelvis_z_m": [
+        0.7842189073562622,
+        0.7842189073562622
+      ],
+      "endpoint_tilt_deg": [
+        0.0,
+        0.0
+      ],
+      "endpoint_nearest_sole_ground_mm": [
+        0.016761596126139457,
+        0.016761596126139457
+      ],
+      "endpoint_max_joint_speed_rad_s": [
+        0.0,
+        0.0
+      ],
+      "max_joint_speed_rad_s": 1.6157101392745972,
+      "yaw_change_deg": 0.0,
+      "root_xy_excursion_m": 0.04240213242781017,
+      "pelvis_drop_from_endpoints_m": 0.19999998807907104,
+      "stance_other_foot_lift_max_m": 1.6763202658733913e-05,
+      "high_single_support_max_s": 0.0,
+      "peak_grounded_bilateral_knee_rad": 1.6655263900756836,
+      "peak_grounded_fore_aft_split_m": 3.91155481338501e-08,
+      "grounded_lunge_frames": 0,
+      "sha256": "9d7c2343807fa25b31fbfdcfbab3dc938aa90396cedc81de9d3df91a6ca5ba9f",
+      "min_pelvis_height_m": 0.5842189192771912,
+      "max_wrist_local_height_m": -0.05601012706756592,
+      "max_forward_speed_mps": 0.054192814975976944
+    },
+    {
+      "clip_id": "single_leg_dynamic",
+      "file": "single_leg_dynamic.npz",
+      "category": "high_knee",
+      "difficulty_tier": "hard",
+      "description": "Single-leg support with a sustained raised swing foot, from the BVH multiple-actions take.",
+      "duration_s": 6.0,
+      "frames": 301,
+      "max_required_action": 7.494538068771362,
+      "penetration_p95_mm": 10.203773455592483,
+      "penetration_max_mm": 20.087931479061293,
+      "slip_mean_mps": 0.009858323952761596,
+      "slip_p95_mps": 0.02672759329488694,
+      "slip_samples": 520,
+      "max_soft_limit_excess_rad": 0.05144181556115135,
+      "joint_limit_violation_ratio": 0.0,
+      "tracked_bodies_fk_max_mm": 0.0005317796604585513,
+      "sole_spheres_fk_max_mm": 4.5834882200938985e-05,
+      "tracked_body_orientation_fk_max_deg": 8.78419256603496e-05,
+      "sole_penetration_max_mm": 10.219138376161181,
+      "nonfoot_ground_penetration_max_mm": 0.0,
+      "self_penetration_max_mm": 20.087931479061293,
+      "source": {
+        "asset": "multipleActions1_subject4.pkl",
+        "asset_sha256": "e1795d26df3be82b2a5f994c7a91466d5ee61ccf26ef9be121f8d4c9ec788e99",
+        "asset_frames_50hz": [
+          3530,
+          3831
+        ],
+        "bvh": "multipleActions1_subject4.bvh",
+        "bvh_sha256": "f73d503584c1ba1566d85d2ca91f854d9278e9c4865fe697e69d0def3db223cb",
+        "bvh_start_s": 70.66666666666666,
+        "raw_trim_each_end_frames": 2,
+        "raw_fps": 30,
+        "kind": "lafan1_retarget",
+        "real_motion": true
+      },
+      "endpoint_pelvis_z_m": [
+        0.7923969030380249,
+        0.766425609588623
+      ],
+      "endpoint_tilt_deg": [
+        10.75084358372815,
+        24.359362259040104
+      ],
+      "endpoint_nearest_sole_ground_mm": [
+        9.997839742246544,
+        2.339220837784509
+      ],
+      "endpoint_max_joint_speed_rad_s": [
+        0.34348127245903015,
+        1.5960954427719116
+      ],
+      "max_joint_speed_rad_s": 4.26052188873291,
+      "yaw_change_deg": 17.102738034465922,
+      "root_xy_excursion_m": 0.3377155864671288,
+      "pelvis_drop_from_endpoints_m": 0.0,
+      "stance_other_foot_lift_max_m": 0.28890469026182725,
+      "high_single_support_max_s": 0.94,
+      "peak_grounded_bilateral_knee_rad": 0.4251759648323059,
+      "peak_grounded_fore_aft_split_m": 0.2505565274851066,
+      "grounded_lunge_frames": 0,
+      "sha256": "06044efd65dbfb5ce5e61f9a815db1fec0b9e77b6f1a416078a3f055414293d6",
+      "min_pelvis_height_m": 0.766425609588623,
+      "max_wrist_local_height_m": 0.005460708965259631,
+      "max_forward_speed_mps": 0.42709370766423366
+    },
+    {
+      "clip_id": "lunge_shift",
+      "file": "lunge_shift.npz",
+      "category": "lunge",
+      "difficulty_tier": "hard",
+      "description": "Forward split stance with a bent leading knee and a low weight transfer.",
+      "duration_s": 4.0,
+      "frames": 201,
+      "max_required_action": 7.720144033432007,
+      "penetration_p95_mm": 5.672008651119799,
+      "penetration_max_mm": 16.791938994887914,
+      "slip_mean_mps": 0.07706356766430866,
+      "slip_p95_mps": 0.12496086293648667,
+      "slip_samples": 204,
+      "max_soft_limit_excess_rad": 0.051999980926513645,
+      "joint_limit_violation_ratio": 0.0,
+      "tracked_bodies_fk_max_mm": 0.000569408026680143,
+      "sole_spheres_fk_max_mm": 0.00010309889011887982,
+      "tracked_body_orientation_fk_max_deg": 8.706343163660656e-05,
+      "sole_penetration_max_mm": 16.791938994887914,
+      "nonfoot_ground_penetration_max_mm": 0.0,
+      "self_penetration_max_mm": 0.0,
+      "source": {
+        "asset": "multipleActions1_subject4.pkl",
+        "asset_sha256": "e1795d26df3be82b2a5f994c7a91466d5ee61ccf26ef9be121f8d4c9ec788e99",
+        "asset_frames_50hz": [
+          4319,
+          4520
+        ],
+        "bvh": "multipleActions1_subject4.bvh",
+        "bvh_sha256": "f73d503584c1ba1566d85d2ca91f854d9278e9c4865fe697e69d0def3db223cb",
+        "bvh_start_s": 86.44666666666666,
+        "raw_trim_each_end_frames": 2,
+        "raw_fps": 30,
+        "kind": "lafan1_retarget",
+        "real_motion": true
+      },
+      "endpoint_pelvis_z_m": [
+        0.7473297119140625,
+        0.7803448438644409
+      ],
+      "endpoint_tilt_deg": [
+        15.352575389917776,
+        10.005713157723738
+      ],
+      "endpoint_nearest_sole_ground_mm": [
+        7.826729479440086,
+        -16.791938994887914
+      ],
+      "endpoint_max_joint_speed_rad_s": [
+        3.3392162322998047,
+        3.7686963081359863
+      ],
+      "max_joint_speed_rad_s": 6.609669208526611,
+      "yaw_change_deg": 20.47775772097279,
+      "root_xy_excursion_m": 1.126070164427845,
+      "pelvis_drop_from_endpoints_m": 0.19078195095062256,
+      "stance_other_foot_lift_max_m": 0.40429432104303975,
+      "high_single_support_max_s": 0.8,
+      "peak_grounded_bilateral_knee_rad": 0.36407607793807983,
+      "peak_grounded_fore_aft_split_m": 0.9386182918592754,
+      "grounded_lunge_frames": 32,
+      "sha256": "4ae11f9ff65367bf6b31fca3642aa76068ba408eb7939de79c75a5900328a1ea",
+      "min_pelvis_height_m": 0.5565477609634399,
+      "max_wrist_local_height_m": 0.17934958355663053,
+      "max_forward_speed_mps": 0.8139261503688723
+    }
+  ]
+}
