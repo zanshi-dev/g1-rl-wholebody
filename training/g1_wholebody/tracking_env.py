@@ -127,7 +127,6 @@ class MotionTrackingEnv(DirectRLEnv):
 
         self.start_frame_ids = self.frame_ids.clone()
         self.motion_ids = self.frame_ids.clone()
-        self.clip_completed = torch.zeros(len(self.clip_ids), dtype=torch.long, device=self.device)
 
         self.alignment = yaw_quat(
             torch.zeros(N, device=self.device)
@@ -405,8 +404,9 @@ class MotionTrackingEnv(DirectRLEnv):
         self.last_completed = completed
 
         if self.sampler is not None:
-            self.sampler.update(self.motion_ids, self.frame_ids, failed, terminated | truncated)
-            self.clip_completed.scatter_add_(0, self.motion_ids, completed.long())
+            self.sampler.update(
+                self.motion_ids, self.start_frame_ids, self.frame_ids, failed, terminated | truncated
+            )
 
         return terminated, truncated
 
@@ -415,9 +415,8 @@ class MotionTrackingEnv(DirectRLEnv):
             return {}
         metrics = self.sampler.metrics()
         log = {"Tracking/sampling_entropy": metrics["sampling_entropy"]}
-        rates = self.clip_completed.float() / self.sampler.clip_done.clamp_min(1)
         for i, clip_id in enumerate(self.clip_ids):
-            log[f"Tracking/{clip_id}/completion_rate"] = rates[i]
+            log[f"Tracking/{clip_id}/completion_rate"] = metrics["completion_rate"][i]
             log[f"Tracking/{clip_id}/failure_rate"] = metrics["failure_rate"][i]
             log[f"Tracking/{clip_id}/sampling_share"] = metrics["sampling_share"][i]
         return log

@@ -4,7 +4,7 @@ import torch
 
 
 class MotionSampler:
-    def __init__(self, clip_lengths, mode="uniform", *, bin_size=50, ema_decay=0.95, generator=None):
+    def __init__(self, clip_lengths, mode="uniform", *, bin_size=50, ema_decay=0.995, generator=None):
         if mode not in ("uniform", "adaptive"):
             raise ValueError(f"Unknown motion sampler {mode!r}")
         lengths = torch.as_tensor(clip_lengths, dtype=torch.long)
@@ -22,7 +22,7 @@ class MotionSampler:
         self.num_clips = lengths.numel()
 
         # The final frame is an outcome, never an RSI start.
-        eligible = lengths - 1
+        self.clip_last_frame = eligible = lengths - 1
         counts = (eligible + bin_size - 1) // bin_size
         self.first_bin = counts.cumsum(0) - counts
         self.last_bin = self.first_bin + counts - 1
@@ -34,15 +34,15 @@ class MotionSampler:
         self.same_clip_next = self.bin_clip[:-1] == self.bin_clip[1:]
 
         self.ema_fail = torch.zeros_like(self.uniform)
-        self.ema_total = torch.zeros_like(self.uniform)
-        self.clip_draws = torch.zeros(self.num_clips, dtype=torch.long, device=self.device)
-        self.clip_done = torch.zeros_like(self.clip_draws)
-        self.clip_failed = torch.zeros_like(self.clip_draws)
+        self.ema_reached = torch.zeros_like(self.uniform)
+        self.ema_clip_done = self.uniform.new_zeros(self.num_clips)
+        self.ema_clip_failed = torch.zeros_like(self.ema_clip_done)
+        self.ema_clip_completed = torch.zeros_like(self.ema_clip_done)
 
     def probabilities(self):
         if self.mode == "uniform":
             return self.uniform
-        rates = self.ema_fail / self.ema_total.clamp_min(1.0)
+        rates = self.ema_fail / (self.ema_reached + 0.1)
         weights = rates.clone()
         weights[:-1] += 0.5 * rates[1:] * self.same_clip_next
         total = weights.sum()
@@ -58,28 +58,41 @@ class MotionSampler:
         motion_ids = self.bin_clip[bins]
         offsets = torch.rand(num_envs, device=self.device, generator=self.generator)
         frames = self.bin_start[bins] + (offsets * self.bin_frames[bins]).long()
-        self.clip_draws.scatter_add_(0, motion_ids, torch.ones_like(motion_ids))
         return motion_ids, frames
 
-    def update(self, motion_ids, frame_ids, failed, done):
-        """Record terminal outcomes at their end frame, including timeouts in the denominator."""
+    def update(self, motion_ids, start_frame_ids, end_frame_ids, failed, done):
+        """Update per-step EMAs from ended episodes and all bins they visited."""
         failures = failed & done
-        self.clip_done.scatter_add_(0, motion_ids, done.long())
-        self.clip_failed.scatter_add_(0, motion_ids, failures.long())
-        if self.mode == "adaptive":
-            bins = (self.first_bin[motion_ids] + frame_ids.clamp_min(0) // self.bin_size).minimum(
-                self.last_bin[motion_ids]
-            )
-            total = torch.zeros_like(self.ema_total).scatter_add_(0, bins, done.float())
-            fail = torch.zeros_like(self.ema_fail).scatter_add_(0, bins, failures.float())
-            update = 1 - self.ema_decay
-            self.ema_total.lerp_(total, update)
-            self.ema_fail.lerp_(fail, update)
+        completed = done & ~failed & (end_frame_ids >= self.clip_last_frame[motion_ids])
+        done_count = done.float()
+        first, last = self.first_bin[motion_ids], self.last_bin[motion_ids]
+        start = (first + start_frame_ids.clamp_min(0) // self.bin_size).minimum(last)
+        end = (first + end_frame_ids.clamp_min(0) // self.bin_size).minimum(last)
+
+        # Difference array for inclusive intervals, with a sentinel beyond the last bin.
+        changes = self.ema_reached.new_zeros(self.bin_clip.numel() + 1)
+        changes.scatter_add_(0, start, done_count)
+        changes.scatter_add_(0, end + 1, -done_count)
+        reached = changes[:-1].cumsum(0)
+        bin_fail = torch.zeros_like(self.ema_fail).scatter_add_(0, end, failures.float())
+
+        clip_done = torch.zeros_like(self.ema_clip_done).scatter_add_(0, motion_ids, done_count)
+        clip_fail = torch.zeros_like(self.ema_clip_failed).scatter_add_(0, motion_ids, failures.float())
+        clip_completed = torch.zeros_like(self.ema_clip_completed).scatter_add_(0, motion_ids, completed.float())
+        update = 1 - self.ema_decay
+        self.ema_reached.lerp_(reached, update)
+        self.ema_fail.lerp_(bin_fail, update)
+        self.ema_clip_done.lerp_(clip_done, update)
+        self.ema_clip_failed.lerp_(clip_fail, update)
+        self.ema_clip_completed.lerp_(clip_completed, update)
 
     def metrics(self):
         probability = self.probabilities()
+        clip_share = torch.zeros_like(self.ema_clip_done).scatter_add_(0, self.bin_clip, probability)
+        denominator = torch.where(self.ema_clip_done > 0, self.ema_clip_done, 1.0)
         return {
-            "sampling_share": self.clip_draws.float() / self.clip_draws.sum().clamp_min(1),
-            "failure_rate": self.clip_failed.float() / self.clip_done.clamp_min(1),
+            "sampling_share": clip_share,
+            "failure_rate": self.ema_clip_failed / denominator,
+            "completion_rate": self.ema_clip_completed / denominator,
             "sampling_entropy": -torch.special.xlogy(probability, probability).sum(),
         }

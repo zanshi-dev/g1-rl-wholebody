@@ -80,7 +80,7 @@ def test_adaptive_sampler_boosts_failures_and_predecessor_without_starvation():
     frames = torch.tensor([0] * 1000 + [56] * 10)
     failed = torch.tensor([True] * 20 + [False] * 980 + [True] * 8 + [False] * 2)
     for _ in range(10):
-        sampler.update(motion, frames, failed, torch.ones_like(failed))
+        sampler.update(motion, torch.zeros_like(frames), frames, failed, torch.ones_like(failed))
 
     probability = sampler.probabilities()
     excess = probability - 0.2 * sampler.uniform
@@ -98,6 +98,24 @@ def test_adaptive_sampler_boosts_failures_and_predecessor_without_starvation():
     assert 0 < metrics["sampling_entropy"] <= np.log(len(probability))
 
 
+def test_nonterminal_bin_risk_counts_all_episodes_that_reached_it():
+    sampler = MotionSampler([151, 101], "adaptive")
+    assert sampler.ema_decay == 0.995
+    motion = torch.tensor([0] * 1001 + [1])
+    start = torch.tensor([0] * 800 + [60] * 201 + [52])
+    end = torch.tensor([75] + [150] * 999 + [80, 100])
+    failed = torch.tensor([True] + [False] * 999 + [True, False])
+    done = torch.ones_like(failed)
+    done[-2] = False
+    sampler.update(motion, start, end, failed, done)
+
+    update = 1 - sampler.ema_decay
+    torch.testing.assert_close(sampler.ema_reached / update, torch.tensor([800., 1000., 999., 0., 1.]))
+    torch.testing.assert_close(sampler.ema_fail / update, torch.tensor([0., 1., 0., 0., 0.]))
+    risk = sampler.ema_fail[1] / (sampler.ema_reached[1] + 0.1)
+    assert risk.item() == pytest.approx(0.001, abs=3e-5)
+
+
 def test_sampler_zero_failure_uses_frame_weights_and_never_smooths_across_clips():
     lengths = [51, 61]
     sampler = MotionSampler(lengths, "adaptive", ema_decay=0.0)
@@ -105,11 +123,46 @@ def test_sampler_zero_failure_uses_frame_weights_and_never_smooths_across_clips(
     torch.testing.assert_close(uniform.probabilities(), torch.tensor([50, 50, 10]) / 110)
     motion = torch.tensor([1, 1])
     frame = torch.tensor([0, 60])
-    sampler.update(motion, frame, torch.tensor([True, False]), torch.zeros(2, dtype=torch.bool))
+    sampler.update(motion, frame, frame, torch.tensor([True, False]), torch.zeros(2, dtype=torch.bool))
     assert torch.equal(sampler.probabilities(), uniform.probabilities())
-    sampler.update(motion, frame, torch.tensor([True, False]), torch.ones(2, dtype=torch.bool))
+    sampler.update(motion, frame, frame, torch.tensor([True, False]), torch.ones(2, dtype=torch.bool))
     expected = 0.2 * uniform.probabilities() + torch.tensor([0.0, 0.8, 0.0])
     torch.testing.assert_close(sampler.probabilities(), expected)
+
+
+@pytest.mark.parametrize("mode", ["uniform", "adaptive"])
+def test_sampler_metrics_follow_recent_outcomes_and_current_distribution(mode):
+    sampler = MotionSampler([101, 101], mode, ema_decay=0.5)
+    initial = sampler.metrics()
+    torch.testing.assert_close(initial["sampling_share"], torch.tensor([0.5, 0.5]))
+    assert not initial["failure_rate"].any()
+    assert not initial["completion_rate"].any()
+
+    starts = torch.zeros(200, dtype=torch.long)
+    flags = torch.ones(200, dtype=torch.bool)
+    sampler.update(starts, starts, starts, flags, flags)
+    before = sampler.metrics()
+    torch.testing.assert_close(before["failure_rate"], torch.tensor([1., 0.]))
+    early_share = [0.5, 0.5] if mode == "uniform" else [0.9, 0.1]
+    torch.testing.assert_close(before["sampling_share"], torch.tensor(early_share))
+
+    motion = torch.tensor([0, 1, 1, 1])
+    start = torch.zeros_like(motion)
+    end = torch.tensor([100, 51, 100, 51])
+    failed = torch.tensor([False, True, False, False])
+    for _ in range(20):
+        sampler.update(motion, start, end, failed, torch.ones_like(failed))
+
+    after = sampler.metrics()
+    assert after["failure_rate"][0] < 0.001
+    assert after["completion_rate"][0] > 0.999
+    # A completion, a failure and an early timeout each count toward ended episodes.
+    assert after["failure_rate"][1].item() == pytest.approx(1 / 3)
+    assert after["completion_rate"][1].item() == pytest.approx(1 / 3)
+    if mode == "adaptive":
+        assert after["sampling_share"][1] > 0.89
+    else:
+        torch.testing.assert_close(after["sampling_share"], torch.tensor([0.5, 0.5]))
 
 
 @pytest.fixture
@@ -128,6 +181,7 @@ def test_multi_motion_done_precedence_and_per_clip_accounting(multi_env):
     env = multi_env
     assert env.cfg.episode_length_s >= 6.02
     env.motion_ids[:] = torch.tensor([0, 1, 4, 3])
+    env.start_frame_ids[:] = torch.tensor([200, 100, 150, 50])
     env.frame_ids[:] = torch.tensor([214, 214, 199, 100])
     env._pre_physics_step(torch.zeros(4, 29))
     torch.testing.assert_close(env.frame_ids, torch.tensor([215, 215, 200, 101]))
@@ -138,7 +192,10 @@ def test_multi_motion_done_precedence_and_per_clip_accounting(multi_env):
     assert terminated.tolist() == [False, False, True, False]
     assert truncated.tolist() == [True, False, False, True]
     assert env.last_completed.tolist() == [True, False, False, False]
-    assert env.sampler.clip_done.tolist() == [1, 0, 0, 1, 1]
+    update = 1 - env.sampler.ema_decay
+    torch.testing.assert_close(env.sampler.ema_clip_done / update, torch.tensor([1., 0., 0., 1., 1.]))
+    walk_bins = slice(env.sampler.first_bin[0], env.sampler.last_bin[0] + 1)
+    torch.testing.assert_close(env.sampler.ema_reached[walk_bins] / update, torch.tensor([0., 0., 0., 0., 1.]))
     metrics = env.sampling_metrics()
     assert metrics["Tracking/walk_natural/completion_rate"] == 1
     assert metrics["Tracking/lunge_shift/failure_rate"] == 1
