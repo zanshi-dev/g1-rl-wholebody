@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 
+from dataclasses import asdict
 from datetime import datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -37,7 +38,7 @@ parser.add_argument(
 )
 
 parser.add_argument(
-    "--run_name", default="squat_uniform"
+    "--run_name"
 )
 
 parser.add_argument(
@@ -47,6 +48,13 @@ parser.add_argument(
 parser.add_argument(
     "--fixed-heading", action="store_true"
 )
+
+reference = parser.add_mutually_exclusive_group()
+reference.add_argument("--motion", type=Path, help="single 50 Hz motion NPZ")
+reference.add_argument("--manifest", type=Path, help="50 Hz motion library manifest")
+parser.add_argument("--sampler", choices=("uniform", "adaptive"))
+parser.add_argument("--dr", action=argparse.BooleanOptionalAction, default=None,
+                    help="enable Phase 1B DR (default: on with --manifest)")
 
 AppLauncher.add_app_launcher_args(parser)
 
@@ -70,6 +78,7 @@ from g1_wholebody.motion_reference import (
     ReferenceActionRangeError,
 )
 from g1_wholebody.export_actor import export_actor
+from g1_wholebody.domain_randomization import Sim2SimDRCfg
 
 
 class TrackingVecEnv(RslRlVecEnvWrapper):
@@ -94,6 +103,7 @@ class TrackingVecEnv(RslRlVecEnvWrapper):
         log["Tracking/failed_per_step"] = (
             raw.last_failed.float().sum()
         )
+        log.update(raw.sampling_metrics())
 
         if raw.nonfinite_reward.any().item():
             raise RuntimeError(
@@ -167,6 +177,14 @@ def main():
 
     cfg.uniform_rsi = not args.no_rsi
     cfg.randomize_heading = not args.fixed_heading
+    if args.motion is not None:
+        cfg.motion_file = str(args.motion)
+    if args.manifest is not None:
+        cfg.manifest_file = str(args.manifest)
+    cfg.sampler_mode = args.sampler or ("uniform" if cfg.manifest_file else None)
+    dr_enabled = args.dr if args.dr is not None else cfg.manifest_file is not None
+    if dr_enabled:
+        cfg.sim2sim_dr = Sim2SimDRCfg()
 
     ppo_cfg = MotionTrackingPPORunnerCfg()
 
@@ -174,7 +192,8 @@ def main():
     ppo_cfg.device = args.device
     ppo_cfg.max_iterations = args.max_iterations
     ppo_cfg.save_interval = args.save_interval
-    ppo_cfg.run_name = args.run_name
+    default_run_name = f"phase1b_{cfg.sampler_mode}" if cfg.manifest_file else "squat_uniform"
+    ppo_cfg.run_name = args.run_name or default_run_name
 
     timestamp = datetime.now().strftime(
         "%Y%m%d_%H%M%S"
@@ -183,7 +202,7 @@ def main():
     log_dir = (
         ROOT
         / "logs/motion_tracking"
-        / f"{timestamp}_{args.run_name}_seed{args.seed}"
+        / f"{timestamp}_{ppo_cfg.run_name}_seed{args.seed}"
     )
 
     log_dir.mkdir(parents=True, exist_ok=False)
@@ -199,8 +218,13 @@ def main():
     )
 
     metadata_path = log_dir / "run_metadata.json"
+    reference_path = Path(cfg.manifest_file or cfg.motion_file)
     action_metadata = {
-        "motion_file": cfg.motion_file,
+        "motion_file": cfg.motion_file if cfg.manifest_file is None else None,
+        "manifest_file": cfg.manifest_file,
+        "sampler": cfg.sampler_mode or "uniform",
+        "sim2sim_dr": asdict(cfg.sim2sim_dr) if cfg.sim2sim_dr is not None else None,
+        "motion_sha256": hashlib.sha256(reference_path.read_bytes()).hexdigest(),
         "action_scale": cfg.action_scale,
         "action_clip": cfg.action_clip,
     }
@@ -212,6 +236,7 @@ def main():
             json.dumps({
                 **action_metadata,
                 "reference_max_required_action": error.max_required_action,
+                "reference_required_action_by_clip": error.clip_requirements,
                 "reference_action_range_error": str(error),
             }, indent=2)
         )
@@ -234,6 +259,7 @@ def main():
 
             "physics_dt": raw_env.physics_dt,
             "policy_dt": raw_env.step_dt,
+            "max_episode_length": raw_env.max_episode_length,
 
             "uniform_rsi": cfg.uniform_rsi,
 
@@ -248,6 +274,7 @@ def main():
 
             **action_metadata,
             "reference_max_required_action": raw_env.reference_max_required_action,
+            "reference_required_action_by_clip": raw_env.reference_clip_requirements,
 
             "observation_scales":
                 raw_env.obs_scales,
@@ -259,9 +286,6 @@ def main():
             "critic_dim": 478,
             "action_dim": 29,
 
-            "motion_sha256": hashlib.sha256(
-                Path(cfg.motion_file).read_bytes()
-            ).hexdigest(),
         }
 
         metadata_path.write_text(

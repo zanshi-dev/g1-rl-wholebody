@@ -96,6 +96,7 @@ def anchor_orientation_6d(
     pelvis_quat,
     reference_quat,
     alignment,
+    perturbation=None,
 ):
     target = quat_mul(
         alignment, normalize_quat(reference_quat)
@@ -106,6 +107,8 @@ def anchor_orientation_6d(
         target,
     )
 
+    if perturbation is not None:
+        relative = quat_mul(relative, perturbation)
     return quat_to_6d(relative)
 
 

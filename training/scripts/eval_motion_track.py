@@ -12,12 +12,13 @@ from g1_wholebody.evaluation import (
     SEED,
     DeploymentConfig,
     OnnxActor,
+    batch_report,
     evaluate,
     evaluation_parser,
     parse_evaluation_args,
     write_report,
 )
-from g1_wholebody.motion_reference import MotionReference
+from g1_wholebody.motion_reference import load_motion_clips
 from g1_wholebody.rewards import BodyState
 
 
@@ -38,6 +39,8 @@ class IsaacMotion:
         env.robot.write_root_link_pose_to_sim(root_pose.to(device))
         env.robot.write_root_link_velocity_to_sim(root_velocity.to(device))
         env.robot.write_joint_state_to_sim(q.to(device)[:, order], qdot.to(device)[:, order])
+        env.position_targets.copy_(q.to(device))
+        env._apply_action()
         env.scene.write_data_to_sim()
         env.sim.forward()
         env.scene.update(dt=env.physics_dt)
@@ -73,23 +76,39 @@ def main(argv=None):
     parser.set_defaults(headless=True)
     args = parse_evaluation_args(parser, argv)
     config = DeploymentConfig.load(args.config)
-    motion = MotionReference(args.motion)
+    motions = load_motion_clips(args.manifest or args.motion)
     actor = OnnxActor(args.policy)
     launcher = AppLauncher(args)
     try:
         from g1_wholebody.tracking_env import MotionTrackingEnv
         from g1_wholebody.tracking_env_cfg import MotionTrackingEnvCfg
 
+        class EvaluationTrackingEnv(MotionTrackingEnv):
+            clip_index = 0
+
+            def _sample_reference_start(self, num_envs):
+                # Set the clip before reset so delayed actuators get its frame-zero target.
+                motion_ids = self.motion_ids.new_full((num_envs,), self.clip_index)
+                return motion_ids, motion_ids.new_zeros(num_envs)
+
         cfg = MotionTrackingEnvCfg()
         cfg.scene.num_envs = 1
         cfg.sim.device = args.device
         cfg.seed = SEED
-        cfg.motion_file = str(args.motion)
+        if args.manifest is not None:
+            cfg.manifest_file = str(args.manifest)
+        else:
+            cfg.motion_file = str(args.motion)
         cfg.uniform_rsi = False
         cfg.randomize_heading = False
-        env = MotionTrackingEnv(cfg)
+        env = EvaluationTrackingEnv(cfg)
         try:
-            report = evaluate(IsaacMotion(env), config, motion, actor, args)
+            engine = IsaacMotion(env)
+            results = {}
+            for clip_index, (name, motion) in enumerate(motions.items()):
+                env.clip_index = clip_index
+                results[name] = evaluate(engine, config, motion, actor, args)
+            report = batch_report(results) if args.manifest is not None else next(iter(results.values()))
             write_report(report, args.json_out)
         finally:
             env.close()

@@ -48,7 +48,9 @@ TRAINING_OBS_SCALES = {"base_ang_vel": 0.2, "joint_vel_rel": 0.05, "qdot_ref_pre
 def evaluation_parser(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--policy", type=Path, required=True)
-    parser.add_argument("--motion", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--motion", type=Path)
+    source.add_argument("--manifest", type=Path)
     parser.add_argument("--config", type=Path, required=True,
                         help="motion_track deploy.yaml or the V2 motor deploy.yaml")
     parser.add_argument("--num-trials", type=int, default=1)
@@ -62,6 +64,10 @@ def evaluation_parser(description):
 
 def parse_evaluation_args(parser, argv=None):
     args = parser.parse_args(argv)
+    if args.motion is not None and args.motion.suffix.lower() != ".npz":
+        parser.error("--motion requires a .npz file")
+    if args.manifest is not None and args.manifest.suffix.lower() != ".json":
+        parser.error("--manifest requires a .json file")
     noise = (args.init_pos_noise, args.init_yaw_noise)
     if args.num_trials < 1:
         parser.error("--num-trials must be positive")
@@ -409,8 +415,35 @@ def evaluate(engine, config, motion, actor, args):
         "total_frames": total_frames,
         "termination_reason": trials[0]["termination_reason"] if len(reasons) == 1 else "mixed",
         "num_trials": len(trials),
+        "trial_completion_rate": sum(trial["completed"] for trial in trials) / len(trials),
         "trials": trials,
         **metrics.summarize(),
+    }
+
+
+def batch_report(clips):
+    """Macro averages give every manifest clip equal weight."""
+    reports = list(clips.values())
+    means = {
+        key: float(np.mean([row[key] for row in reports]))
+        for key, value in reports[0].items()
+        if type(value) in (int, float)
+    }
+    worst_id = min(clips, key=lambda clip: (clips[clip]["completion_ratio"], -clips[clip]["mpkpe_mean_mm"]))
+    worst = clips[worst_id]
+    return {
+        "clip_count": len(clips),
+        "clips": clips,
+        "summary": {
+            "means": means,
+            "worst_clip": {
+                "clip_id": worst_id,
+                "completion_ratio": worst["completion_ratio"],
+                "mpkpe_mean_mm": worst["mpkpe_mean_mm"],
+            },
+            "clips_at_or_above_90_pct": sum(row["completion_ratio"] >= 0.9 for row in reports),
+            "clips_at_or_above_80_pct": sum(row["completion_ratio"] >= 0.8 for row in reports),
+        },
     }
 
 
@@ -420,6 +453,16 @@ def write_report(report, path):
         print(output)
     else:
         path.write_text(output + "\n")
+    if "clips" in report:
+        for name, result in report["clips"].items():
+            print(f"{name} | {result['termination_reason']} | {result['completion_ratio']:.1%} frames"
+                  f" | MPKPE {result['mpkpe_mean_mm']:.2f} mm", file=sys.stderr)
+        summary = report["summary"]
+        mean = summary["means"]["completion_ratio"]
+        print(f"Mean frame completion {mean:.1%} | worst {summary['worst_clip']['clip_id']}"
+              f" | >=90% {summary['clips_at_or_above_90_pct']}/{report['clip_count']}"
+              f" | >=80% {summary['clips_at_or_above_80_pct']}/{report['clip_count']}", file=sys.stderr)
+        return
     print(
         f"{report['termination_reason']} | {report['frames_survived']}/{report['total_frames']} frames"
         f" | MPKPE {report['mpkpe_mean_mm']:.2f} mm"

@@ -16,12 +16,13 @@ from g1_wholebody.evaluation import (
     CONTROL_DT,
     DeploymentConfig,
     OnnxActor,
+    batch_report,
     evaluate,
     evaluation_parser,
     parse_evaluation_args,
     write_report,
 )
-from g1_wholebody.motion_reference import MotionReference, POLICY_JOINT_NAMES
+from g1_wholebody.motion_reference import POLICY_JOINT_NAMES, load_motion_clips
 from g1_wholebody.rewards import BodyState, TRACK_BODY_NAMES, quat_conjugate, quat_rotate
 
 
@@ -30,12 +31,78 @@ DECIMATION = 10
 SCENE = ROOT / "assets/g1/scene_29dof.xml"
 SOFT_LIMIT_FACTOR = 0.9
 SUPPORT_FORCE_N = 20.0
+RELEASE_FORCE_N = 5.0
+CONTACT_DWELL_STEPS = round(0.060 / PHYSICS_DT)
 
 
 def motor_torques(raw, joint_vel, effort_limit, saturation_effort, velocity_limit):
     lower, upper = dc_motor_effort_bounds(joint_vel, effort_limit, saturation_effort, velocity_limit)
     saturated = ((raw > 0) & (raw >= upper)) | ((raw < 0) & (raw <= lower))
     return raw.clamp(min=lower, max=upper), saturated
+
+
+def _runs(values):
+    edges = np.r_[0, np.flatnonzero(values[1:] != values[:-1]) + 1, len(values)]
+    return zip(edges[:-1], edges[1:])
+
+
+def _verified_contacts(raw):
+    """Accept changes that last 60 ms and date them to their original onset."""
+    verified = np.empty_like(raw)
+    for foot in range(2):
+        state = False
+        for start, end in _runs(raw[:, foot]):
+            if end - start >= CONTACT_DWELL_STEPS:
+                state = raw[start, foot]
+            verified[start:end, foot] = state
+    return verified
+
+
+class ContactAudit:
+    def __init__(self):
+        self.samples = []
+        self.reference = []
+        self.state = np.zeros(2, dtype=bool)
+        self.steps = self.flight = self.switches = self.hops = 0
+        self.reference_steps = self.matches = 0
+
+    def sample(self, normal, reference=None):
+        self.state = np.where(self.state, normal > RELEASE_FORCE_N, normal >= SUPPORT_FORCE_N)
+        self.samples.append(self.state)
+        if reference is not None:
+            self.reference.append(reference)
+
+    def finish_trial(self):
+        if self.samples:
+            stance = _verified_contacts(np.stack(self.samples))
+            mode = stance @ [1, 2]  # 0 flight, 1 left, 2 right, 3 double support
+            self.steps += len(mode)
+            self.flight += int((mode == 0).sum())
+            phases = []
+            for start, end in _runs(mode):
+                if end - start >= CONTACT_DWELL_STEPS and (not phases or phases[-1] != mode[start]):
+                    phases.append(mode[start])
+            single = [state for state in phases if state in (1, 2)]
+            self.switches += sum(int(a != b) for a, b in zip(single, single[1:]))
+            self.hops += sum(int((a, b, c) == (3, 0, 3)) for a, b, c in zip(phases, phases[1:], phases[2:]))
+            if self.reference:
+                expected = _verified_contacts(np.stack(self.reference))
+                self.reference_steps += len(expected)
+                self.matches += int((expected == stance[:len(expected)]).all(axis=1).sum())
+        self.samples.clear()
+        self.reference.clear()
+        self.state.fill(False)
+
+    def summarize(self):
+        self.finish_trial()
+        return {
+            "verified_alternating_switches": self.switches,
+            "synchronous_complete_hops": self.hops,
+            "double_flight_ratio": self.flight / max(1, self.steps),
+            "contact_physics_steps": self.steps,
+            "reference_contact_agreement": self.matches / max(1, self.reference_steps),
+            "reference_contact_samples": self.reference_steps,
+        }
 
 
 class HardwareMetrics:
@@ -131,8 +198,37 @@ class MujocoMotion:
             if body in self.feet:
                 self.foot_geoms[geom] = self.feet.index(body)
         self.hardware = HardwareMetrics()
+        self.audit = ContactAudit()
+        self.reference_support = None
+        self.contact_step = 0
+
+    def set_reference(self, motion):
+        """Project reference sole heights and vertical velocities onto the physics clock."""
+        feet = [motion.body_names.index(f"{side}_ankle_roll_link") for side in ("left", "right")]
+        pads = [np.flatnonzero((self.model.geom_bodyid == foot)
+                               & (self.model.geom_type == mj.mjtGeom.mjGEOM_SPHERE)) for foot in self.feet]
+        centers = torch.as_tensor(np.stack([self.model.geom_pos[ids] for ids in pads]), dtype=torch.float32)
+        radii = torch.as_tensor(np.stack([self.model.geom_size[ids, 0] for ids in pads]), dtype=torch.float32)
+        offsets = quat_rotate(motion.body_quat_w[:, feet, None], centers[None])
+        offsets[..., 2] -= radii
+        lowest = offsets[..., 2].argmin(dim=-1, keepdim=True)
+        sole_offset = offsets.gather(2, lowest[..., None].expand(-1, -1, -1, 3)).squeeze(2)
+        sole_height = motion.body_pos_w[:, feet, 2] + sole_offset[..., 2]
+        sole_vel_z = motion.body_lin_vel_w[:, feet, 2] + torch.linalg.cross(
+            motion.body_ang_vel_w[:, feet], sole_offset, dim=-1
+        )[..., 2]
+        frame_times = np.arange(motion.num_frames) * CONTROL_DT
+        physics_times = np.arange(1, (motion.num_frames - 1) * DECIMATION + 1) * PHYSICS_DT
+        height = np.stack([np.interp(physics_times, frame_times, foot) for foot in sole_height.numpy().T], axis=1)
+        vertical = np.stack([np.interp(physics_times, frame_times, foot) for foot in sole_vel_z.numpy().T], axis=1)
+        # Same geometric stance thresholds as the frozen suite's cleaner.
+        self.reference_support = (height <= 0.015) & (np.abs(vertical) <= 0.15)
+        self.hardware = HardwareMetrics()
+        self.audit = ContactAudit()
 
     def reset(self, root_pose, root_velocity, q, qdot):
+        self.audit.finish_trial()
+        self.contact_step = 0
         mj.mj_resetData(self.model, self.data)
         self.data.qpos[self.root_qpos:self.root_qpos + 7] = root_pose[0].numpy()
         self.data.qvel[self.root_dof:self.root_dof + 3] = root_velocity[0, :3].numpy()
@@ -175,6 +271,9 @@ class MujocoMotion:
                 normal[foot] += max(0.0, wrench[0])
 
         self.hardware.grf_sum += normal
+        reference = None if self.reference_support is None else self.reference_support[self.contact_step]
+        self.audit.sample(normal, reference)
+        self.contact_step += 1
         velocity = np.empty(6)
         for foot in np.flatnonzero(normal >= SUPPORT_FORCE_N):
             mj.mj_objectVelocity(self.model, self.data, mj.mjtObj.mjOBJ_XBODY, self.feet[foot], velocity, 0)
@@ -206,12 +305,19 @@ class MujocoMotion:
 def main(argv=None):
     args = parse_evaluation_args(evaluation_parser(__doc__), argv)
     config = DeploymentConfig.load(args.config)
-    motion = MotionReference(args.motion)
+    motions = load_motion_clips(args.manifest or args.motion)
     if DECIMATION * PHYSICS_DT != CONTROL_DT:
         raise RuntimeError("MuJoCo must run at 500 Hz with 50 Hz policy control")
     engine = MujocoMotion(config)
-    report = evaluate(engine, config, motion, OnnxActor(args.policy), args)
-    report.update(engine.hardware.summarize())
+    actor = OnnxActor(args.policy)
+    results = {}
+    for name, motion in motions.items():
+        engine.set_reference(motion)
+        result = evaluate(engine, config, motion, actor, args)
+        result.update(engine.hardware.summarize())
+        result.update(engine.audit.summarize())
+        results[name] = result
+    report = batch_report(results) if args.manifest is not None else next(iter(results.values()))
     write_report(report, args.json_out)
 
 

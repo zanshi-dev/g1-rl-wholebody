@@ -1,4 +1,4 @@
-"""Initial single-motion tracking environment configuration."""
+"""Single- and multi-motion tracking environment configuration."""
 
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ from isaaclab.utils import configclass
 
 from .observations import ACTOR_DIM, ACTION_DIM
 from .critic_observations import CRITIC_DIM
+from .domain_randomization import Sim2SimDRCfg
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,6 +67,9 @@ class MotionTrackingEnvCfg(DirectRLEnvCfg):
     motion_file: str = str(
         ROOT / "motion/processed/squat_ik_v1.npz"
     )
+    manifest_file: str | None = None
+    sampler_mode: str | None = None
+    sim2sim_dr: Sim2SimDRCfg | None = None
 
     action_scale: float = 0.25
     action_clip: float = 10.0

@@ -8,6 +8,7 @@ from isaaclab.assets import Articulation
 from isaaclab.envs import DirectRLEnv
 
 from .motion_reference import (
+    MultiMotionLibrary,
     MotionReference,
     POLICY_JOINT_NAMES,
     ReferenceActionRangeError,
@@ -32,6 +33,8 @@ from .rewards import (
 )
 
 from .critic_observations import build_critic_obs
+from .domain_randomization import noisy_actor_terms, symmetric_noise
+from .samplers import MotionSampler
 from .tracking_env_cfg import MotionTrackingEnvCfg
 
 
@@ -45,11 +48,32 @@ class MotionTrackingEnv(DirectRLEnv):
         render_mode=None,
         **kwargs,
     ):
+        self.dr = getattr(cfg, "sim2sim_dr", None)
         super().__init__(cfg, render_mode, **kwargs)
 
-        self.motion = MotionReference(
-            cfg.motion_file, device=self.device
-        )
+        manifest = getattr(cfg, "manifest_file", None)
+        mode = getattr(cfg, "sampler_mode", None)
+        seed = getattr(cfg, "seed", None)
+        seed = torch.initial_seed() if seed is None else seed
+        self.sampler = None
+        if manifest is not None or mode is not None:
+            self.motion = MultiMotionLibrary(manifest or cfg.motion_file, device=self.device)
+            sampler_rng = torch.Generator(device=self.device).manual_seed(seed)
+            self.sampler = MotionSampler(self.motion.clip_lengths, mode or "uniform", generator=sampler_rng)
+            self.clip_ids = self.motion.clip_ids
+            self.clip_last_frame = self.motion.clip_last_frame
+            # A frame-zero playback of the longest clip must fit the time limit.
+            cfg.episode_length_s = max(
+                getattr(cfg, "episode_length_s", 0.0), (max(self.motion.lengths) + 1) * self.step_dt
+            )
+        else:
+            self.motion = MotionReference(cfg.motion_file, device=self.device)
+            self.clip_ids = (self.motion.path.stem,)
+            self.clip_last_frame = torch.tensor([self.motion.num_frames - 1], device=self.device)
+
+        if self.dr is not None:
+            self.dr_rng = torch.Generator(device=self.device).manual_seed(seed + 1)
+            self._randomize_physics(torch.Generator(device="cpu").manual_seed(seed + 2))
 
         names = tuple(self.robot.joint_names)
 
@@ -84,12 +108,16 @@ class MotionTrackingEnv(DirectRLEnv):
         )
 
         try:
-            self.reference_max_required_action = self.motion.validate_action_range(
+            requirements = self.motion.validate_action_range(
                 self.default_joint_pos, cfg.action_scale, cfg.action_clip
             )
         except ReferenceActionRangeError:
             self.close()
             raise
+        self.reference_clip_requirements = (
+            requirements if self.sampler is not None else {self.clip_ids[0]: requirements}
+        )
+        self.reference_max_required_action = max(self.reference_clip_requirements.values())
 
         N = self.num_envs
 
@@ -98,6 +126,8 @@ class MotionTrackingEnv(DirectRLEnv):
         )
 
         self.start_frame_ids = self.frame_ids.clone()
+        self.motion_ids = self.frame_ids.clone()
+        self.clip_completed = torch.zeros(len(self.clip_ids), dtype=torch.long, device=self.device)
 
         self.alignment = yaw_quat(
             torch.zeros(N, device=self.device)
@@ -141,6 +171,12 @@ class MotionTrackingEnv(DirectRLEnv):
         self.robot = Articulation(self.cfg.robot_cfg)
 
         ground = sim_utils.GroundPlaneCfg()
+        if self.dr is not None:
+            # A unit-friction plane with multiply uses the sampled robot-side
+            # coefficient for each environment's ground contact.
+            ground.physics_material = sim_utils.RigidBodyMaterialCfg(
+                static_friction=1.0, dynamic_friction=1.0, friction_combine_mode="multiply"
+            )
 
         ground.func("/World/ground", ground)
 
@@ -162,6 +198,29 @@ class MotionTrackingEnv(DirectRLEnv):
 
         light.func("/World/Light", light)
 
+    def _randomize_physics(self, generator):
+        view = self.robot.root_physx_view
+        ids = torch.arange(self.num_envs, device="cpu")
+        # Bound the number of unique PhysX materials with the same palette as project one.
+        palette = torch.linspace(*self.dr.ground_friction, 64, device="cpu")
+        friction = palette[torch.randint(len(palette), (len(ids),), generator=generator, device="cpu")]
+        materials = view.get_material_properties()
+        materials[ids, :, :2] = friction[:, None, None]
+        view.set_material_properties(materials, ids)
+
+        torso = self.robot.body_names.index("torso_link")
+        masses = view.get_masses()
+        nominal = masses[ids, torso].clone()
+        delta = torch.empty_like(nominal).uniform_(*self.dr.torso_mass_delta, generator=generator)
+        masses[ids, torso] = nominal + delta
+        view.set_masses(masses, ids)
+        inertia = view.get_inertias()
+        inertia[ids, torso] *= ((nominal + delta) / nominal)[:, None]
+        view.set_inertias(inertia, ids)
+
+    def _reference_indices(self, motion_ids, frames):
+        return (motion_ids, frames) if self.sampler is not None else (frames,)
+
     def _pre_physics_step(self, actions):
         self.previous_action.copy_(self.last_action)
 
@@ -180,9 +239,7 @@ class MotionTrackingEnv(DirectRLEnv):
         # A single reference advance per RL action.
         self.frame_ids.add_(1)
 
-        self.frame_ids.clamp_(
-            max=self.motion.num_frames - 1
-        )
+        self.frame_ids.copy_(self.frame_ids.minimum(self.clip_last_frame[self.motion_ids]))
 
     def _apply_action(self):
         self.robot.set_joint_position_target(
@@ -206,7 +263,7 @@ class MotionTrackingEnv(DirectRLEnv):
         )
 
     def _target_state(self):
-        frame = self.motion.frame(self.frame_ids)
+        frame = self.motion.frame(*self._reference_indices(self.motion_ids, self.frame_ids))
 
         state = select_body_state(
             frame, self.reference_body_ids
@@ -232,9 +289,9 @@ class MotionTrackingEnv(DirectRLEnv):
             self.gravity_w,
         )
 
-        q_ref, qdot_ref = self.motion.preview(
-            self.frame_ids
-        )
+        indices = self._reference_indices(self.motion_ids, self.frame_ids)
+        q_ref, qdot_ref = self.motion.preview(*indices)
+        reference_quat = self.motion.anchor_quat(*indices)
 
         terms = build_actor_terms(
             base_ang_vel=data.root_link_ang_vel_b,
@@ -258,20 +315,24 @@ class MotionTrackingEnv(DirectRLEnv):
 
             pelvis_quat=pelvis_quat,
 
-            reference_quat=self.motion.anchor_quat(
-                self.frame_ids
-            ),
+            reference_quat=reference_quat,
 
             alignment=self.alignment,
         )
 
-        actor = pack_actor_terms(
+        clean_actor = pack_actor_terms(
             terms, scales=self.obs_scales
         )
+        actor = clean_actor
+        if self.dr is not None:
+            noisy = noisy_actor_terms(
+                terms, pelvis_quat, reference_quat, self.alignment, self.dr, self.dr_rng
+            )
+            actor = pack_actor_terms(noisy, scales=self.obs_scales)
 
         # Simulator ground truth is isolated to Critic.
         critic = build_critic_obs(
-            actor,
+            clean_actor,
             self._actual_state(),
             self._target_state(),
             ground_z=self.scene.env_origins[:, 2],
@@ -330,7 +391,7 @@ class MotionTrackingEnv(DirectRLEnv):
         ).all(dim=-1)
 
         completed = (
-            self.frame_ids >= self.motion.num_frames - 1
+            self.frame_ids >= self.clip_last_frame[self.motion_ids]
         ) & (~failed)
 
         terminated = failed
@@ -343,7 +404,33 @@ class MotionTrackingEnv(DirectRLEnv):
         self.last_failed = failed
         self.last_completed = completed
 
+        if self.sampler is not None:
+            self.sampler.update(self.motion_ids, self.frame_ids, failed, terminated | truncated)
+            self.clip_completed.scatter_add_(0, self.motion_ids, completed.long())
+
         return terminated, truncated
+
+    def sampling_metrics(self):
+        if self.sampler is None:
+            return {}
+        metrics = self.sampler.metrics()
+        log = {"Tracking/sampling_entropy": metrics["sampling_entropy"]}
+        rates = self.clip_completed.float() / self.sampler.clip_done.clamp_min(1)
+        for i, clip_id in enumerate(self.clip_ids):
+            log[f"Tracking/{clip_id}/completion_rate"] = rates[i]
+            log[f"Tracking/{clip_id}/failure_rate"] = metrics["failure_rate"][i]
+            log[f"Tracking/{clip_id}/sampling_share"] = metrics["sampling_share"][i]
+        return log
+
+    def _sample_reference_start(self, num_envs):
+        if self.sampler is not None:
+            motion_ids, frames = self.sampler.sample(num_envs)
+            if not self.cfg.uniform_rsi:
+                frames.zero_()
+            return motion_ids, frames
+        motion_ids = self.motion_ids.new_zeros(num_envs)
+        frames = self.motion.sample_start_frames(num_envs) if self.cfg.uniform_rsi else motion_ids
+        return motion_ids, frames
 
     def _reset_idx(self, env_ids):
         if env_ids is None:
@@ -354,23 +441,17 @@ class MotionTrackingEnv(DirectRLEnv):
         super()._reset_idx(env_ids)
 
         N = len(env_ids)
-
-        if self.cfg.uniform_rsi:
-            frames = self.motion.sample_start_frames(N)
-        else:
-            frames = torch.zeros(
-                N, device=self.device, dtype=torch.long
-            )
-
+        motion_ids, frames = self._sample_reference_start(N)
+        self.motion_ids[env_ids] = motion_ids
         self.frame_ids[env_ids] = frames
         self.start_frame_ids[env_ids] = frames
 
-        reference = self.motion.frame(frames)
+        reference = self.motion.frame(*self._reference_indices(motion_ids, frames))
 
         if self.cfg.randomize_heading:
             yaw = (
                 2.0 * torch.pi
-                * torch.rand(N, device=self.device)
+                * torch.rand(N, device=self.device, generator=self.dr_rng if self.dr is not None else None)
                 - torch.pi
             )
         else:
@@ -416,6 +497,11 @@ class MotionTrackingEnv(DirectRLEnv):
         self.alignment[env_ids] = rotation
         self.translation[env_ids] = env_origins - aligned_xy0
 
+        if self.dr is not None:
+            root_pos[:, :2] += symmetric_noise(root_pos[:, :2], self.dr.init_pos_xy, self.dr_rng)
+            yaw_noise = symmetric_noise(yaw, self.dr.init_yaw, self.dr_rng)
+            root_quat = quat_mul(yaw_quat(yaw_noise), root_quat)
+
         self.robot.write_root_link_pose_to_sim(
             torch.cat((root_pos, root_quat), dim=-1),
             env_ids=env_ids,
@@ -430,9 +516,15 @@ class MotionTrackingEnv(DirectRLEnv):
 
         q = reference["joint_pos"]
         qdot = reference["joint_vel"]
+        reset_q = q
+        if self.dr is not None:
+            hard_limits = self.robot.data.joint_pos_limits[env_ids][:, self.policy_ids]
+            lower, upper = hard_limits.unbind(dim=-1)
+            reset_q = (q + symmetric_noise(q, self.dr.init_q, self.dr_rng)).clamp(min=lower, max=upper)
+            qdot = qdot + symmetric_noise(qdot, self.dr.init_qdot, self.dr_rng)
 
         self.robot.write_joint_state_to_sim(
-            q[:, self.native_from_policy],
+            reset_q[:, self.native_from_policy],
             qdot[:, self.native_from_policy],
             env_ids=env_ids,
         )
