@@ -15,7 +15,8 @@ checkpoints/
 *.pth
 *.tfevents.*
 motion/raw/
-motion/processed/
+motion/processed/*
+!motion/processed/phase1b_suite/
 *.bvh
 *.pkl
 artifacts/
