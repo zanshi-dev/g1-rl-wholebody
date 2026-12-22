@@ -1,0 +1,173 @@
+{
+  "passed": true,
+  "policy_sha256": "b09ef1879376224efe091377f1b4f27251a931567dd61ee760891910f57756c5",
+  "config_sha256": "e5bf9fe1b0d5b21fccfd180885580bcb96598c8c448030b6bde5abe90283ef8c",
+  "manifest_sha256": "dda704b87b95a89ac2b0c36af389f2a50da4ecdc00ec146e37f9c829d3fe9118",
+  "snapshots": 25,
+  "observation_tolerance": 1e-06,
+  "action_tolerance": 1e-05,
+  "observation_max_abs_error": 3.578089599054479e-07,
+  "action_max_abs_error": 1.1895532225913996e-06,
+  "clips": {
+    "walk_natural": {
+      "g1m_sha256": "35bc3d24d43bacbd89747063d51a4655d48569397a1ddac3d051b9a0395cd712",
+      "observation_max_abs_error": 1.7907397464878017e-07,
+      "action_max_abs_error": 7.149710082865468e-07,
+      "snapshots": [
+        {
+          "frame": 0,
+          "observation_max_abs_error": 1.7855248113417187e-07,
+          "action_max_abs_error": 7.149710082865468e-07
+        },
+        {
+          "frame": 1,
+          "observation_max_abs_error": 4.480583953858641e-08,
+          "action_max_abs_error": 5.980532837845942e-07
+        },
+        {
+          "frame": 108,
+          "observation_max_abs_error": 1.788466491570162e-07,
+          "action_max_abs_error": 5.961124267539475e-07
+        },
+        {
+          "frame": 214,
+          "observation_max_abs_error": 1.7907397464878017e-07,
+          "action_max_abs_error": 6.561055450604591e-07
+        },
+        {
+          "frame": 215,
+          "observation_max_abs_error": 1.189608154206212e-07,
+          "action_max_abs_error": 4.176389465371244e-07
+        }
+      ]
+    },
+    "turn_180": {
+      "g1m_sha256": "603c22f25cbf680db43ce96d5a016469c9ce262da12a73a12b7c05e12faea6c4",
+      "observation_max_abs_error": 3.578089599054479e-07,
+      "action_max_abs_error": 7.184722901065754e-07,
+      "snapshots": [
+        {
+          "frame": 0,
+          "observation_max_abs_error": 2.9416305558083167e-08,
+          "action_max_abs_error": 2.4054626468483775e-07
+        },
+        {
+          "frame": 1,
+          "observation_max_abs_error": 1.1217738724034199e-07,
+          "action_max_abs_error": 4.791900636291757e-07
+        },
+        {
+          "frame": 150,
+          "observation_max_abs_error": 1.1952279665994325e-07,
+          "action_max_abs_error": 7.184722901065754e-07
+        },
+        {
+          "frame": 299,
+          "observation_max_abs_error": 1.7858471679232935e-07,
+          "action_max_abs_error": 7.172833251800625e-07
+        },
+        {
+          "frame": 300,
+          "observation_max_abs_error": 3.578089599054479e-07,
+          "action_max_abs_error": 5.964230347377253e-07
+        }
+      ]
+    },
+    "squat_stand": {
+      "g1m_sha256": "6f6f42fbf2d315e68d954c8b2ca379336729bec0bdadf847687b38294337d32e",
+      "observation_max_abs_error": 8.970182802103821e-08,
+      "action_max_abs_error": 7.19554443362469e-07,
+      "snapshots": [
+        {
+          "frame": 0,
+          "observation_max_abs_error": 7.460741427434137e-09,
+          "action_max_abs_error": 1.1952561951300567e-07
+        },
+        {
+          "frame": 1,
+          "observation_max_abs_error": 7.42822952315425e-08,
+          "action_max_abs_error": 3.8763076781744843e-07
+        },
+        {
+          "frame": 125,
+          "observation_max_abs_error": 2.9575744631138434e-08,
+          "action_max_abs_error": 4.7529541014057486e-07
+        },
+        {
+          "frame": 249,
+          "observation_max_abs_error": 8.970182802103821e-08,
+          "action_max_abs_error": 4.802569579798188e-07
+        },
+        {
+          "frame": 250,
+          "observation_max_abs_error": 5.964819338455385e-08,
+          "action_max_abs_error": 7.19554443362469e-07
+        }
+      ]
+    },
+    "single_leg_dynamic": {
+      "g1m_sha256": "2cb20893c65153b06e3cd2d16056a4d93d4e0434abc14b780769dd02db1396e1",
+      "observation_max_abs_error": 2.1286142888600542e-07,
+      "action_max_abs_error": 9.544195558319757e-07,
+      "snapshots": [
+        {
+          "frame": 0,
+          "observation_max_abs_error": 2.1286142888600542e-07,
+          "action_max_abs_error": 7.143911742168996e-07
+        },
+        {
+          "frame": 1,
+          "observation_max_abs_error": 2.9360290532132183e-08,
+          "action_max_abs_error": 2.3766784673640018e-07
+        },
+        {
+          "frame": 150,
+          "observation_max_abs_error": 5.959539031707983e-08,
+          "action_max_abs_error": 3.579411315679515e-07
+        },
+        {
+          "frame": 299,
+          "observation_max_abs_error": 1.7926807402424139e-07,
+          "action_max_abs_error": 9.544195558319757e-07
+        },
+        {
+          "frame": 300,
+          "observation_max_abs_error": 3.00803222885726e-08,
+          "action_max_abs_error": 3.5824646005266914e-07
+        }
+      ]
+    },
+    "lunge_shift": {
+      "g1m_sha256": "25d2b0e6880189f5caa6d9820438d6844c55a2fa5baaa88348d0c4a50e7b8a34",
+      "observation_max_abs_error": 2.6072682876576714e-07,
+      "action_max_abs_error": 1.1895532225913996e-06,
+      "snapshots": [
+        {
+          "frame": 0,
+          "observation_max_abs_error": 2.2360736304931483e-07,
+          "action_max_abs_error": 7.162646484815127e-07
+        },
+        {
+          "frame": 1,
+          "observation_max_abs_error": 1.674754753280827e-08,
+          "action_max_abs_error": 4.720190429630122e-07
+        },
+        {
+          "frame": 100,
+          "observation_max_abs_error": 5.988098145115472e-08,
+          "action_max_abs_error": 7.135919188883122e-07
+        },
+        {
+          "frame": 199,
+          "observation_max_abs_error": 2.6072682876576714e-07,
+          "action_max_abs_error": 1.1895532225913996e-06
+        },
+        {
+          "frame": 200,
+          "observation_max_abs_error": 5.9465331991859216e-08,
+          "action_max_abs_error": 3.600115967561379e-07
+        }
+      ]
+    }
+  }
+}

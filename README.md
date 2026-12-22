@@ -1,27 +1,100 @@
-# G1 RL Whole-Body Control
+# G1 Whole-Body Control v1.0.0
 
-Reinforcement learning for Unitree G1 29-DoF whole-body
-motion tracking, fall recovery and multi-policy Sim2Sim deployment.
+![Unitree G1 动态单腿支撑、自动回切与继续行走](media/v1/demo_wbc_hero.gif)
 
-## Technical Roadmap
+[观看 60 秒仿真演示](media/v1/g1_wbc_demo_interview_cn.mp4)
 
-- Phase 0: Robot assets and deployment contract.
-- Phase 1: Whole-body motion tracking with asymmetric PPO
-  and adaptive failure sampling.
-- Phase 2: Multi-contact fall recovery and policy handoff.
-- Phase 3: Conditional policy distillation.
+Unitree G1 29 自由度全身动作跟踪。用 Isaac Lab 和 RSL-RL 训练，在 C++17、MuJoCo 和 ONNX Runtime 上运行 BaselineV2 行走与全身跟踪。
 
-## Architecture
+- **部署观测 273D，动作 29D。** 25 个跨语言快照的观测和动作最大绝对误差分别为 **3.58×10⁻⁷** 和 **1.19×10⁻⁶**。
+- **500 Hz 物理、50 Hz 推理。** 以 0.9 m/s 行走指令切入自然行走参考时，120 步混合使回切峰值力矩率从 **12,856.5** 降至 **4,103.2 N·m/s**，峰值触顶率从 **10.34%** 降至 **0%**。
+- **300 次配对消融。** 最终候选 Uniform 2499 扰动全轨迹通过 **24/25**，世界坐标 MPKPE **56.45 mm**。Adaptive 2499 分别为 **23/25** 和 **71.74 mm**。
+- **12 组 11 秒闭环对照。** 6 组完成动作并回切续行，1 组弓步门控拒切保稳，5 组倾倒触发 E_STOP。
 
-- Training: Isaac Lab and RSL-RL.
-- Retargeting: GMR and Pinocchio.
-- Deployment: C++17, MuJoCo and ONNX Runtime.
-- Physics frequency: 500 Hz.
-- Policy frequency: 50 Hz.
+## Phase 1B 采样策略消融
 
-## Current Status
+两组同为 seed 42，各使用 2.4576 亿环境步。每个检查点评估五段标称全轨迹和 25 次配对初态扰动。MPKPE 在固定参考对齐下比较 11 个非锚点刚体的世界坐标位置。R-MPKPE 先按当前骨盆水平位置和航向重锚定，保留参考高度。
 
-Phase 0: infrastructure initialization.
+| 检查点 | 环境步（百万） | 标称完成 U / A（各 5 次） | 扰动完成 U / A（各 25 次） | 扰动 R-MPKPE U / A（mm） |
+|---:|---:|---:|---:|---:|
+| 500 | 49.25 | 4 / 4 | 20 / 21 | 50.86 / 45.84 |
+| 1000 | 98.40 | 5 / 5 | 25 / 25 | 33.26 / 32.51 |
+| 1500 | 147.55 | 5 / 5 | 21 / 25 | 33.04 / 29.22 |
+| 2000 | 196.71 | 5 / 5 | 25 / 25 | 27.35 / 27.94 |
+| 2499 | 245.76 | 5 / 5 | 24 / 23 | 26.29 / 27.40 |
 
-The locomotion controller is reused from g1-rl-locomotion.
-Motion tracking and fall recovery are not yet implemented.
+| 末轮扰动指标 | Uniform | Adaptive |
+|---|---:|---:|
+| 世界坐标 MPKPE（mm） | **56.45** | 71.74 |
+| 平均骨盆位置误差（mm） | **47.93** | 64.53 |
+| 非锚点刚体角速度 RMSE（rad/s） | 0.905 | **0.812** |
+| 力矩率 RMS（N·m/s） | 310.45 | **278.03** |
+| 峰值力矩利用率的试次均值 | 88.30% | **74.70%** |
+| 关节力矩触顶率的试次均值 | 0.0136% | **0.0026%** |
+| 支撑期足滑速度均值（m/s） | 0.0861 | **0.0852** |
+
+Adaptive 在 500–1500 轮的扰动 R-MPKPE 均较低，两组都在 1000 轮首次通过全部扰动试次。末轮两组标称完成率均为 5/5，世界坐标 MPKPE 仍有差异。`lunge_shift` 的扰动完成数均为 4/5，Adaptive 的局部 R-MPKPE 从 53.28 降至 49.48 mm，世界坐标 MPKPE 从 125.20 升至 174.32 mm。`single_leg_dynamic` 两组均为 5/5，Adaptive 的非锚点刚体角速度 RMSE 从 0.844 降至 0.461 rad/s。
+
+末轮 Adaptive 的深蹲 clip 级 EMA 失败率仅 **0.991%**，在五段中仍最高。风险权重按相对比例归一化，即使绝对失败率很低，剩余风险集中时仍会放大对应片段的采样份额。20% 均匀保底混合后，深蹲采样占比达到 **50.05%**，高于逐帧均匀的 **19.76%**。这一偏置与 Uniform 末轮在全局跟踪上反超同时出现。单 seed 日志和缺失的逐 bin 轨迹不足以分离过采样对精度差异的因果贡献。部署选择优先看独立全轨迹完成和全局跟踪误差，因此采用 Uniform 2499。
+
+数据来自本地冻结的 `artifacts/phase1b/final_ablation/`，包括 `checkpoint_summary.csv`、`trials.csv` 和 `training_telemetry.csv`。训练中的 RSI 完成率单独统计。
+
+![五个检查点的采样效率](media/v1/learning_efficiency.png)
+
+![末轮逐动作误差对比](media/v1/per_action_errors.png)
+
+![初态扰动下的鲁棒性](media/v1/perturbation_robustness.png)
+
+### 自然行走接触时序
+
+Phase 1B 末轮两个策略的标称 `walk_natural` 在 4.30 s 内各有 **5 次有效交替、0 次同步完整跳跃、0.65% 双足腾空**。扰动下与参考支撑状态的一致率为 Uniform **61.98%**、Adaptive **66.59%**。项目一 H4 的 `forward_0p5` 历史 10 s 窗口为 **0 次有效交替、27 次同步完整跳跃、34.52% 双足腾空**。两边用 500 Hz 接触信号和 20/5 N 滞回，速度指令、时长和识别细节有差异，可用于观察步态类型变化。
+
+## C++17 多策略切换
+
+![单腿动作的 120 步混合与硬切对照](media/v1/demo_blend_vs_hard.gif)
+
+**单腿动态**在 120 步混合下回切续行，硬切在 5.012 s 倾倒。**转身**出现反向个案，120 步混合在 5.740 s 倾倒，硬切全通。
+
+![弓步的静立门控拒切与强切对照](media/v1/demo_entry_gate.gif)
+
+弓步从静立切入的最大关节误差为 **0.7667 rad**。开启 **0.75 rad** 门限后拒切，BaselineV2 存活至 **11 s**。关闭门控后两种混合设置均倾倒。从 0.6 m/s 行走中做相位匹配仍未完成弓步。
+
+| 11 s 场景 | 混合步数 | 结局 | 峰值力矩率 切入 / 切回（N·m/s） | 峰值触顶率 切入 / 切回 | 回切行走 s / 均速 / RMSE |
+|---|---:|---|---:|---:|---:|
+| squat_stand | 120 | 闭环通过 | 3980.1 / 4248.4 | 0% / 0% | 2.50 / 0.256 / 0.057 |
+| squat_stand | 0 | 闭环通过 | 7565.7 / 5204.5 | 0% / 0% | 2.50 / 0.253 / 0.060 |
+| turn_180 | 120 | 5.740 s 倾倒 | 3980.1 / — | 0% / — | — |
+| turn_180 | 0 | 闭环通过 | 8931.4 / 12740.0 | 3.45% / 6.90% | 0.52 / 0.169 / 0.094 |
+| single_leg_dynamic | 120 | 闭环通过 | 3980.1 / 8301.1 | 0% / 3.45% | 0.90 / 0.204 / 0.070 |
+| single_leg_dynamic | 0 | 5.012 s 倾倒 | 9722.8 / — | 0% / — | — |
+| walk_natural | 120 | 闭环通过 | 3728.5 / 4103.2 | 0% / 0% | 2.90 / 0.791 / 0.255 |
+| walk_natural | 0 | 闭环通过 | 6178.4 / 12856.5 | 0% / 10.34% | 2.74 / 0.775 / 0.273 |
+| lunge_shift 静立强切 | 120 | 3.436 s 倾倒 | 4052.4 / — | 0% / — | — |
+| lunge_shift 静立强切 | 0 | 3.480 s 倾倒 | 6760.6 / — | 6.90% / — | — |
+| lunge_shift 静立门控 | 120 | 拒切，存活 11 s | — | — | — |
+| lunge_shift 行走相位匹配 | 120 | 3.520 s 倾倒 | 3733.6 / — | 0% / — | — |
+
+回切速度单位为 m/s。更详细的时延、动作裁剪率和输入配置见本地 `artifacts/v1_release/cpp_closed_loop/audit.md` 与逐次 JSON。
+
+## 四层信息边界
+
+| 层 | 可用信息 |
+|---|---|
+| 离线参考 | GMR 重定向与 Pinocchio 清洗生成参考关节、骨盆和刚体序列。C++ 播放器读取 `.g1m` 的关节位置、速度和参考骨盆信息。 |
+| 仿真训练环境 | 奖励、终止、RSI 初始化和评估可使用仿真中的位置、速度、刚体状态及接触。失败采样依据训练环境结算。 |
+| 训练 Critic | 478D 无噪观测，在 273D Actor 契约上补充机身线速度、锚点位置误差、骨盆高度与实际和参考的刚体位姿。 |
+| 部署 Actor 与切换 | 273D 输入由角速度、投影重力、关节编码器、上次动作、参考关节预览和相对参考朝向组成。相位匹配和准入门控只用编码器及参考轨迹。 |
+
+## 一键复现演示
+
+恢复冻结消融目录、C++ 审计目录、`artifacts/phase1c1/motions/` 与 BaselineV2 权重，并按 [部署说明](deploy_cpp/README.md) 编译 Release。需要可用的 GLFW 显示（如 WSLg 或 Xvfb）、FFmpeg、Fontconfig、Noto Sans CJK SC 与 Pillow。在仓库根目录运行以下命令。
+
+```bash
+python scripts/record_phase1_demo.py
+```
+
+脚本读取已冻结的场景指令和指标，重新录制并校验 `media/v1/` 下的 MP4 与 GIF。可加 `--qa-dir "$(mktemp -d)"` 保留排版检查帧。
+
+## 证据边界与路线图
+
+v1.0.0 的结果来自 **单 seed 42、纯仿真**。`squat_stand` 使用 `squat_ik_v1` 临时替代。五段动作均参与独立评估和 C++ 基准，**尚无一套切换设置覆盖五段完整闭环**。下一阶段路线图为 **Phase 2 HoST 自主起身**。

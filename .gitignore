@@ -21,6 +21,8 @@ motion/processed/*
 *.pkl
 artifacts/
 *.mp4
+!media/v1/g1_wbc_demo_60s_v1.mp4
+!media/v1/g1_wbc_demo_interview_cn.mp4
 .vscode/
 .idea/
 .DS_Store
