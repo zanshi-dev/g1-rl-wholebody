@@ -2,6 +2,8 @@
 
 ![Unitree G1 动态单腿支撑、自动回切与继续行走](media/v1/demo_wbc_hero.gif)
 
+https://github.com/user-attachments/assets/e2f13ffd-248b-4231-8e8c-53fed6cee29f
+
 [观看 60 秒仿真演示](media/v1/g1_wbc_demo_interview_cn.mp4)
 
 Unitree G1 29 自由度全身动作跟踪。用 Isaac Lab 和 RSL-RL 训练，在 C++17、MuJoCo 和 ONNX Runtime 上运行 BaselineV2 行走与全身跟踪。
