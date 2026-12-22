@@ -1,0 +1,295 @@
+joint_names:
+- left_hip_pitch_joint
+- left_hip_roll_joint
+- left_hip_yaw_joint
+- left_knee_joint
+- left_ankle_pitch_joint
+- left_ankle_roll_joint
+- right_hip_pitch_joint
+- right_hip_roll_joint
+- right_hip_yaw_joint
+- right_knee_joint
+- right_ankle_pitch_joint
+- right_ankle_roll_joint
+- waist_yaw_joint
+- waist_roll_joint
+- waist_pitch_joint
+- left_shoulder_pitch_joint
+- left_shoulder_roll_joint
+- left_shoulder_yaw_joint
+- left_elbow_joint
+- left_wrist_roll_joint
+- left_wrist_pitch_joint
+- left_wrist_yaw_joint
+- right_shoulder_pitch_joint
+- right_shoulder_roll_joint
+- right_shoulder_yaw_joint
+- right_elbow_joint
+- right_wrist_roll_joint
+- right_wrist_pitch_joint
+- right_wrist_yaw_joint
+joint_ids_map:
+- 0
+- 6
+- 12
+- 1
+- 7
+- 13
+- 2
+- 8
+- 14
+- 3
+- 9
+- 15
+- 22
+- 4
+- 10
+- 16
+- 23
+- 5
+- 11
+- 17
+- 24
+- 18
+- 25
+- 19
+- 26
+- 20
+- 27
+- 21
+- 28
+step_dt: 0.02
+stiffness:
+- 100.0
+- 100.0
+- 100.0
+- 150.0
+- 40.0
+- 40.0
+- 100.0
+- 100.0
+- 100.0
+- 150.0
+- 40.0
+- 40.0
+- 200.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+- 40.0
+damping:
+- 2.0
+- 2.0
+- 2.0
+- 4.0
+- 2.0
+- 2.0
+- 2.0
+- 2.0
+- 2.0
+- 4.0
+- 2.0
+- 2.0
+- 5.0
+- 5.0
+- 5.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+default_joint_pos: &id001
+- -0.10000000149011612
+- -0.10000000149011612
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.30000001192092896
+- 0.30000001192092896
+- 0.30000001192092896
+- 0.30000001192092896
+- -0.20000000298023224
+- -0.20000000298023224
+- 0.25
+- -0.25
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.9700000286102295
+- 0.9700000286102295
+- 0.15000000596046448
+- -0.15000000596046448
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+commands:
+  base_velocity:
+    ranges:
+      lin_vel_x:
+      - -0.8
+      - 1.5
+      lin_vel_y:
+      - -0.5
+      - 0.5
+      ang_vel_z:
+      - -1.2
+      - 1.2
+actions:
+  JointPositionAction:
+    joint_names:
+    - left_hip_pitch_joint
+    - right_hip_pitch_joint
+    - waist_yaw_joint
+    - left_hip_roll_joint
+    - right_hip_roll_joint
+    - waist_roll_joint
+    - left_hip_yaw_joint
+    - right_hip_yaw_joint
+    - waist_pitch_joint
+    - left_knee_joint
+    - right_knee_joint
+    - left_shoulder_pitch_joint
+    - right_shoulder_pitch_joint
+    - left_ankle_pitch_joint
+    - right_ankle_pitch_joint
+    - left_shoulder_roll_joint
+    - right_shoulder_roll_joint
+    - left_ankle_roll_joint
+    - right_ankle_roll_joint
+    - left_shoulder_yaw_joint
+    - right_shoulder_yaw_joint
+    - left_elbow_joint
+    - right_elbow_joint
+    - left_wrist_roll_joint
+    - right_wrist_roll_joint
+    - left_wrist_pitch_joint
+    - right_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - right_wrist_yaw_joint
+    scale: 0.25
+    offset: *id001
+    clip: null
+observations:
+  base_ang_vel:
+    scale: 0.2
+    clip: null
+    history_length: 1
+  projected_gravity:
+    scale: 1.0
+    clip: null
+    history_length: 1
+  joint_pos_rel:
+    scale: 1.0
+    clip: null
+    history_length: 1
+  joint_vel_rel:
+    scale: 0.05
+    clip: null
+    history_length: 1
+  last_action:
+    scale: 1.0
+    clip: null
+    history_length: 1
+  q_ref_preview:
+    scale: 1.0
+    clip: null
+    history_length: 1
+  qdot_ref_preview:
+    scale: 0.05
+    clip: null
+    history_length: 1
+  anchor_orientation_6d:
+    scale: 1.0
+    clip: null
+    history_length: 1
+velocity_limit:
+- 32.0
+- 32.0
+- 32.0
+- 20.0
+- 37.0
+- 37.0
+- 32.0
+- 32.0
+- 32.0
+- 20.0
+- 37.0
+- 37.0
+- 32.0
+- 37.0
+- 37.0
+- 37.0
+- 37.0
+- 37.0
+- 37.0
+- 37.0
+- 22.0
+- 22.0
+- 37.0
+- 37.0
+- 37.0
+- 37.0
+- 37.0
+- 22.0
+- 22.0
+saturation_effort:
+- 105.6
+- 105.6
+- 105.6
+- 166.79999999999998
+- 60.0
+- 60.0
+- 105.6
+- 105.6
+- 105.6
+- 166.79999999999998
+- 60.0
+- 60.0
+- 105.6
+- 60.0
+- 60.0
+- 30.0
+- 30.0
+- 30.0
+- 30.0
+- 30.0
+- 6.0
+- 6.0
+- 30.0
+- 30.0
+- 30.0
+- 30.0
+- 30.0
+- 6.0
+- 6.0
+action_clip: 10.0
+policy_type: motion_track
+obs_schema: motion_track_term_major_v1
+blend_duration_s: 0.24
