@@ -41,11 +41,11 @@ Adaptive 在 500–1500 轮的扰动 R-MPKPE 均较低，两组都在 1000 轮�
 
 数据来自本地冻结的 `artifacts/phase1b/final_ablation/`，包括 `checkpoint_summary.csv`、`trials.csv` 和 `training_telemetry.csv`。训练中的 RSI 完成率单独统计。
 
-![五个检查点的采样效率](media/v1/learning_efficiency.png)
+![五个检查点的采样效率](media/v1/learning_efficiency_cn.png)
 
-![末轮逐动作误差对比](media/v1/per_action_errors.png)
+![末轮逐动作误差对比](media/v1/per_action_errors_cn.png)
 
-![初态扰动下的鲁棒性](media/v1/perturbation_robustness.png)
+![初态扰动下的鲁棒性](media/v1/perturbation_robustness_cn.png)
 
 ### 自然行走接触时序
 
