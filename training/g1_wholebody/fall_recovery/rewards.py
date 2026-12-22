@@ -30,8 +30,8 @@ class RewardConfig:
     regu_action_rate: float = 0.02
     regu_soft_limits: float = 1.0
     regu_power: float = 0.0002
-    regu_torque_rate: float = 0.00001
-    regu_overload: float = 0.5
+    regu_torque_rate: float = 1.0e-8
+    regu_overload: float = 0.02
     regu_impact: float = 0.1
 
     post_lin_vel: float = 1.0

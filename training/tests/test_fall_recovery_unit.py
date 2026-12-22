@@ -1695,7 +1695,7 @@ def test_regu_torque_rate():
 
     torch.testing.assert_close(
         terms["regu/torque_rate"],
-        torch.full((4,), -0.1),
+        torch.full((4,), -0.0001),
     )
 
 

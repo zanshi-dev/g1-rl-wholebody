@@ -595,17 +595,27 @@ def main(args):
             env.close()
 
 
-if __name__ == "__main__":
+def supervised_main():
 
-    args = parse_args()
-
-    # No simulator imports or initialization occur
-    # above this point, except AppLauncher itself.
-    from isaaclab.app import AppLauncher
-
-    launcher = AppLauncher(args)
+    from g1_wholebody.fall_recovery.isaac_process import (
+        isaac_session,
+    )
 
     try:
+        args = parse_args()
+    except SystemExit as error:
+        if error.code == 0:
+            return
+        raise
+
+    with isaac_session(args):
         main(args)
-    finally:
-        launcher.app.close()
+
+
+if __name__ == "__main__":
+
+    from g1_wholebody.fall_recovery.isaac_process import (
+        run_supervised,
+    )
+
+    raise SystemExit(run_supervised(supervised_main))
