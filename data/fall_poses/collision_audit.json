@@ -1,0 +1,4606 @@
+{
+  "schema_version": 1,
+  "audit_scope": "static_inventory_precheck",
+  "status": "PRECHECK_PASS",
+  "urdf": {
+    "path": "/home/zanshi/work/g1-rl-wholebody/assets/urdf_local/g1_29dof_recovery.urdf",
+    "sha256": "53cc00afd0dda9123264f8d3a953044fc18e69c37b27535c6bf4c23d9b043113"
+  },
+  "mjcf": {
+    "path": "/home/zanshi/work/g1-rl-wholebody/assets/g1/g1_29dof_recovery.xml",
+    "sha256": "86824d470e6f42880db7833d27ed80bdfcce2434b2ce4dfa8daf0cb597c9ed20"
+  },
+  "mujoco_version": "3.3.6",
+  "model": {
+    "nq": 36,
+    "nv": 35,
+    "nu": 29,
+    "nbody": 31,
+    "ngeom": 75,
+    "timestep": 0.002,
+    "explicit_pairs": 0,
+    "excluded_pairs": 0
+  },
+  "policy_joint_names": [
+    "left_hip_pitch_joint",
+    "right_hip_pitch_joint",
+    "waist_yaw_joint",
+    "left_hip_roll_joint",
+    "right_hip_roll_joint",
+    "waist_roll_joint",
+    "left_hip_yaw_joint",
+    "right_hip_yaw_joint",
+    "waist_pitch_joint",
+    "left_knee_joint",
+    "right_knee_joint",
+    "left_shoulder_pitch_joint",
+    "right_shoulder_pitch_joint",
+    "left_ankle_pitch_joint",
+    "right_ankle_pitch_joint",
+    "left_shoulder_roll_joint",
+    "right_shoulder_roll_joint",
+    "left_ankle_roll_joint",
+    "right_ankle_roll_joint",
+    "left_shoulder_yaw_joint",
+    "right_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "right_elbow_joint",
+    "left_wrist_roll_joint",
+    "right_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "right_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "body_count": 30,
+  "fixed_joint_mapping": {
+    "pelvis_contour_link": {
+      "parent": "pelvis",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "logo_link": {
+      "parent": "torso_link",
+      "origin": {
+        "xyz": [
+          0.0039635,
+          0.0,
+          -0.054
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "head_link": {
+      "parent": "torso_link",
+      "origin": {
+        "xyz": [
+          0.0039635,
+          0.0,
+          -0.054
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "waist_support_link": {
+      "parent": "torso_link",
+      "origin": {
+        "xyz": [
+          0.0039635,
+          0.0,
+          -0.054
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "imu_in_torso": {
+      "parent": "torso_link",
+      "origin": {
+        "xyz": [
+          -0.03959,
+          -0.00224,
+          0.13792
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "imu_in_pelvis": {
+      "parent": "pelvis",
+      "origin": {
+        "xyz": [
+          0.04525,
+          0.0,
+          -0.08339
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "d435_link": {
+      "parent": "torso_link",
+      "origin": {
+        "xyz": [
+          0.0576235,
+          0.01753,
+          0.41987
+        ],
+        "rpy": [
+          0.0,
+          0.8307767239493009,
+          0.0
+        ]
+      }
+    },
+    "mid360_link": {
+      "parent": "torso_link",
+      "origin": {
+        "xyz": [
+          0.0002835,
+          3e-05,
+          0.40618
+        ],
+        "rpy": [
+          0.0,
+          0.04014257279586953,
+          0.0
+        ]
+      }
+    },
+    "left_rubber_hand": {
+      "parent": "left_wrist_yaw_link",
+      "origin": {
+        "xyz": [
+          0.0415,
+          0.003,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "right_rubber_hand": {
+      "parent": "right_wrist_yaw_link",
+      "origin": {
+        "xyz": [
+          0.0415,
+          -0.003,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "link_inventory": {
+    "pelvis": {
+      "owner_body": "pelvis",
+      "collision_count": 0
+    },
+    "pelvis_contour_link": {
+      "owner_body": "pelvis",
+      "collision_count": 1
+    },
+    "left_hip_pitch_link": {
+      "owner_body": "left_hip_pitch_link",
+      "collision_count": 1
+    },
+    "left_hip_roll_link": {
+      "owner_body": "left_hip_roll_link",
+      "collision_count": 1
+    },
+    "left_hip_yaw_link": {
+      "owner_body": "left_hip_yaw_link",
+      "collision_count": 1
+    },
+    "left_knee_link": {
+      "owner_body": "left_knee_link",
+      "collision_count": 1
+    },
+    "left_ankle_pitch_link": {
+      "owner_body": "left_ankle_pitch_link",
+      "collision_count": 1
+    },
+    "left_ankle_roll_link": {
+      "owner_body": "left_ankle_roll_link",
+      "collision_count": 4
+    },
+    "right_hip_pitch_link": {
+      "owner_body": "right_hip_pitch_link",
+      "collision_count": 1
+    },
+    "right_hip_roll_link": {
+      "owner_body": "right_hip_roll_link",
+      "collision_count": 1
+    },
+    "right_hip_yaw_link": {
+      "owner_body": "right_hip_yaw_link",
+      "collision_count": 1
+    },
+    "right_knee_link": {
+      "owner_body": "right_knee_link",
+      "collision_count": 1
+    },
+    "right_ankle_pitch_link": {
+      "owner_body": "right_ankle_pitch_link",
+      "collision_count": 1
+    },
+    "right_ankle_roll_link": {
+      "owner_body": "right_ankle_roll_link",
+      "collision_count": 4
+    },
+    "waist_yaw_link": {
+      "owner_body": "waist_yaw_link",
+      "collision_count": 0
+    },
+    "waist_roll_link": {
+      "owner_body": "waist_roll_link",
+      "collision_count": 0
+    },
+    "torso_link": {
+      "owner_body": "torso_link",
+      "collision_count": 1
+    },
+    "logo_link": {
+      "owner_body": "torso_link",
+      "collision_count": 1
+    },
+    "head_link": {
+      "owner_body": "torso_link",
+      "collision_count": 1
+    },
+    "waist_support_link": {
+      "owner_body": "torso_link",
+      "collision_count": 1
+    },
+    "imu_in_torso": {
+      "owner_body": "torso_link",
+      "collision_count": 0
+    },
+    "imu_in_pelvis": {
+      "owner_body": "pelvis",
+      "collision_count": 0
+    },
+    "d435_link": {
+      "owner_body": "torso_link",
+      "collision_count": 0
+    },
+    "mid360_link": {
+      "owner_body": "torso_link",
+      "collision_count": 0
+    },
+    "left_shoulder_pitch_link": {
+      "owner_body": "left_shoulder_pitch_link",
+      "collision_count": 1
+    },
+    "left_shoulder_roll_link": {
+      "owner_body": "left_shoulder_roll_link",
+      "collision_count": 1
+    },
+    "left_shoulder_yaw_link": {
+      "owner_body": "left_shoulder_yaw_link",
+      "collision_count": 1
+    },
+    "left_elbow_link": {
+      "owner_body": "left_elbow_link",
+      "collision_count": 1
+    },
+    "left_wrist_roll_link": {
+      "owner_body": "left_wrist_roll_link",
+      "collision_count": 1
+    },
+    "left_wrist_pitch_link": {
+      "owner_body": "left_wrist_pitch_link",
+      "collision_count": 1
+    },
+    "left_wrist_yaw_link": {
+      "owner_body": "left_wrist_yaw_link",
+      "collision_count": 1
+    },
+    "left_rubber_hand": {
+      "owner_body": "left_wrist_yaw_link",
+      "collision_count": 1
+    },
+    "right_shoulder_pitch_link": {
+      "owner_body": "right_shoulder_pitch_link",
+      "collision_count": 1
+    },
+    "right_shoulder_roll_link": {
+      "owner_body": "right_shoulder_roll_link",
+      "collision_count": 1
+    },
+    "right_shoulder_yaw_link": {
+      "owner_body": "right_shoulder_yaw_link",
+      "collision_count": 1
+    },
+    "right_elbow_link": {
+      "owner_body": "right_elbow_link",
+      "collision_count": 1
+    },
+    "right_wrist_roll_link": {
+      "owner_body": "right_wrist_roll_link",
+      "collision_count": 1
+    },
+    "right_wrist_pitch_link": {
+      "owner_body": "right_wrist_pitch_link",
+      "collision_count": 1
+    },
+    "right_wrist_yaw_link": {
+      "owner_body": "right_wrist_yaw_link",
+      "collision_count": 1
+    },
+    "right_rubber_hand": {
+      "owner_body": "right_wrist_yaw_link",
+      "collision_count": 1
+    }
+  },
+  "hand_coverage": {
+    "left": {
+      "urdf_collision": true,
+      "mujoco_collision": true
+    },
+    "right": {
+      "urdf_collision": true,
+      "mujoco_collision": true
+    }
+  },
+  "comparison": {
+    "pelvis": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "pelvis_contour_link",
+          "owner_body": "pelvis",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/pelvis_contour_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [
+            {
+              "child": "pelvis_contour_link",
+              "parent": "pelvis",
+              "origin": {
+                "xyz": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "rpy": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "mesh": {
+            "filename": "pelvis_contour_link.STL",
+            "sha256": "5cc5c2c7a312329e3feeb2b03d3fc09fc29705bd01864f6767e51be959662420",
+            "bytes": 1805184
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 0,
+          "type": "mesh",
+          "size_compiled": [
+            0.048750873474537326,
+            0.06446217070998465,
+            0.07888335742981017
+          ],
+          "pos_compiled": [
+            -1.9529809540945105e-07,
+            -9.171826830955297e-07,
+            -0.07637656182566167
+          ],
+          "quat_wxyz_compiled": [
+            0.9999999967943373,
+            7.995180754249253e-05,
+            -3.4881146178201784e-10,
+            4.362771416749531e-06
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "pelvis",
+          "mesh": {
+            "filename": "pelvis.STL",
+            "sha256": "5ba6bbc888e630550140d3c26763f10206da8c8bd30ed886b8ede41c61f57a31",
+            "bytes": 1060884
+          }
+        },
+        {
+          "geom_id": 1,
+          "type": "mesh",
+          "size_compiled": [
+            0.06782894043644766,
+            0.0733855953844725,
+            0.06076766890244119
+          ],
+          "pos_compiled": [
+            0.0006870395627471365,
+            2.401819341082137e-05,
+            -0.07859361570716923
+          ],
+          "quat_wxyz_compiled": [
+            0.5061214278235933,
+            0.49351821027534243,
+            0.4946116461202716,
+            0.5056087380046234
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "pelvis_contour_link",
+          "mesh": {
+            "filename": "pelvis_contour_link.STL",
+            "sha256": "5cc5c2c7a312329e3feeb2b03d3fc09fc29705bd01864f6767e51be959662420",
+            "bytes": 1805184
+          }
+        },
+        {
+          "geom_id": 2,
+          "type": "mesh",
+          "size_compiled": [
+            0.06782894043644766,
+            0.0733855953844725,
+            0.06076766890244119
+          ],
+          "pos_compiled": [
+            0.0006870395627471365,
+            2.401819341082137e-05,
+            -0.07859361570716923
+          ],
+          "quat_wxyz_compiled": [
+            0.5061214278235933,
+            0.49351821027534243,
+            0.4946116461202716,
+            0.5056087380046234
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "pelvis_contour_link",
+          "mesh": {
+            "filename": "pelvis_contour_link.STL",
+            "sha256": "5cc5c2c7a312329e3feeb2b03d3fc09fc29705bd01864f6767e51be959662420",
+            "bytes": 1805184
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "pelvis"
+        },
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "pelvis_contour_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "pelvis_contour_link"
+        }
+      ]
+    },
+    "left_hip_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_hip_pitch_link",
+          "owner_body": "left_hip_pitch_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_hip_pitch_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_hip_pitch_link.STL",
+            "sha256": "4725168105ee768ee31638ef22b53f6be2d7641bfd7cfefe803488d884776fa4",
+            "bytes": 181684
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 3,
+          "type": "mesh",
+          "size_compiled": [
+            0.03933990673535084,
+            0.05196331678488224,
+            0.07593229340948726
+          ],
+          "pos_compiled": [
+            -0.0008665585378783539,
+            0.04711095469219488,
+            -0.02629613521299048
+          ],
+          "quat_wxyz_compiled": [
+            0.9456325828529581,
+            0.31549267647388,
+            -0.04501076125695773,
+            0.06494167159274904
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_hip_pitch_link",
+          "mesh": {
+            "filename": "left_hip_pitch_link.STL",
+            "sha256": "4725168105ee768ee31638ef22b53f6be2d7641bfd7cfefe803488d884776fa4",
+            "bytes": 181684
+          }
+        },
+        {
+          "geom_id": 4,
+          "type": "mesh",
+          "size_compiled": [
+            0.03933990673535084,
+            0.05196331678488224,
+            0.07593229340948726
+          ],
+          "pos_compiled": [
+            -0.0008665585378783539,
+            0.04711095469219488,
+            -0.02629613521299048
+          ],
+          "quat_wxyz_compiled": [
+            0.9456325828529581,
+            0.31549267647388,
+            -0.04501076125695773,
+            0.06494167159274904
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_hip_pitch_link",
+          "mesh": {
+            "filename": "left_hip_pitch_link.STL",
+            "sha256": "4725168105ee768ee31638ef22b53f6be2d7641bfd7cfefe803488d884776fa4",
+            "bytes": 181684
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "left_hip_pitch_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "left_hip_pitch_link"
+        }
+      ]
+    },
+    "right_hip_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_hip_pitch_link",
+          "owner_body": "right_hip_pitch_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_hip_pitch_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_hip_pitch_link.STL",
+            "sha256": "e4f3c99d7f4a7d34eadbef9461fc66e3486cb5442db1ec50c86317d459f1a9c6",
+            "bytes": 181284
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 18,
+          "type": "mesh",
+          "size_compiled": [
+            0.0393405076650778,
+            0.05196361056402586,
+            0.0759321825264857
+          ],
+          "pos_compiled": [
+            -0.0008664703489512744,
+            -0.04711005033357466,
+            -0.026296623163099924
+          ],
+          "quat_wxyz_compiled": [
+            0.9456234574101887,
+            -0.3155128456062136,
+            -0.04502167496475927,
+            -0.06496899134539617
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_hip_pitch_link",
+          "mesh": {
+            "filename": "right_hip_pitch_link.STL",
+            "sha256": "e4f3c99d7f4a7d34eadbef9461fc66e3486cb5442db1ec50c86317d459f1a9c6",
+            "bytes": 181284
+          }
+        },
+        {
+          "geom_id": 19,
+          "type": "mesh",
+          "size_compiled": [
+            0.0393405076650778,
+            0.05196361056402586,
+            0.0759321825264857
+          ],
+          "pos_compiled": [
+            -0.0008664703489512744,
+            -0.04711005033357466,
+            -0.026296623163099924
+          ],
+          "quat_wxyz_compiled": [
+            0.9456234574101887,
+            -0.3155128456062136,
+            -0.04502167496475927,
+            -0.06496899134539617
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_hip_pitch_link",
+          "mesh": {
+            "filename": "right_hip_pitch_link.STL",
+            "sha256": "e4f3c99d7f4a7d34eadbef9461fc66e3486cb5442db1ec50c86317d459f1a9c6",
+            "bytes": 181284
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "right_hip_pitch_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "right_hip_pitch_link"
+        }
+      ]
+    },
+    "waist_yaw_link": {
+      "urdf_count": 0,
+      "mujoco_active_count": 0,
+      "urdf_types": {},
+      "mujoco_types": {},
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [],
+      "mujoco_geoms": [
+        {
+          "geom_id": 33,
+          "type": "mesh",
+          "size_compiled": [
+            0.03222371316699445,
+            0.04246865103932016,
+            0.048855241520893794
+          ],
+          "pos_compiled": [
+            0.004643086659573277,
+            3.9417883471413433e-07,
+            0.017921369690912063
+          ],
+          "quat_wxyz_compiled": [
+            -7.817973835472225e-05,
+            0.6437496649306498,
+            6.673285458658196e-05,
+            0.7652361454716674
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "waist_yaw_link",
+          "mesh": {
+            "filename": "waist_yaw_link.STL",
+            "sha256": "2883f20e03f09b669b5b4ce10677ee6b5191c0934b584d7cbaef2d0662856ffb",
+            "bytes": 336284
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "waist_yaw_link"
+        }
+      ]
+    },
+    "left_hip_roll_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_hip_roll_link",
+          "owner_body": "left_hip_roll_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_hip_roll_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_hip_roll_link.STL",
+            "sha256": "91f25922ee8a7c3152790051bebad17b4d9cd243569c38fe340285ff93a97acf",
+            "bytes": 192184
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 5,
+          "type": "mesh",
+          "size_compiled": [
+            0.05856962938089527,
+            0.04908167211454836,
+            0.1068987445079944
+          ],
+          "pos_compiled": [
+            0.03567396132978256,
+            -0.00036361950676388214,
+            -0.06771372727135536
+          ],
+          "quat_wxyz_compiled": [
+            0.9844228520519434,
+            -0.0038236022162025382,
+            0.17564187102033313,
+            -0.006852851120995301
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_hip_roll_link",
+          "mesh": {
+            "filename": "left_hip_roll_link.STL",
+            "sha256": "91f25922ee8a7c3152790051bebad17b4d9cd243569c38fe340285ff93a97acf",
+            "bytes": 192184
+          }
+        },
+        {
+          "geom_id": 6,
+          "type": "mesh",
+          "size_compiled": [
+            0.05856962938089527,
+            0.04908167211454836,
+            0.1068987445079944
+          ],
+          "pos_compiled": [
+            0.03567396132978256,
+            -0.00036361950676388214,
+            -0.06771372727135536
+          ],
+          "quat_wxyz_compiled": [
+            0.9844228520519434,
+            -0.0038236022162025382,
+            0.17564187102033313,
+            -0.006852851120995301
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_hip_roll_link",
+          "mesh": {
+            "filename": "left_hip_roll_link.STL",
+            "sha256": "91f25922ee8a7c3152790051bebad17b4d9cd243569c38fe340285ff93a97acf",
+            "bytes": 192184
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_hip_roll_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_hip_roll_link"
+        }
+      ]
+    },
+    "right_hip_roll_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_hip_roll_link",
+          "owner_body": "right_hip_roll_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_hip_roll_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_hip_roll_link.STL",
+            "sha256": "4c254ef66a356f492947f360dd931965477b631e3fcc841f91ccc46d945d54f6",
+            "bytes": 192684
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 20,
+          "type": "mesh",
+          "size_compiled": [
+            0.05856959939952354,
+            0.049078879150233214,
+            0.10689797706780121
+          ],
+          "pos_compiled": [
+            0.03567378883256972,
+            0.0003616971847909951,
+            -0.06771295458931689
+          ],
+          "quat_wxyz_compiled": [
+            0.9844240031111163,
+            0.0037907926704265228,
+            0.1756437244895799,
+            0.006655376551584765
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_hip_roll_link",
+          "mesh": {
+            "filename": "right_hip_roll_link.STL",
+            "sha256": "4c254ef66a356f492947f360dd931965477b631e3fcc841f91ccc46d945d54f6",
+            "bytes": 192684
+          }
+        },
+        {
+          "geom_id": 21,
+          "type": "mesh",
+          "size_compiled": [
+            0.05856959939952354,
+            0.049078879150233214,
+            0.10689797706780121
+          ],
+          "pos_compiled": [
+            0.03567378883256972,
+            0.0003616971847909951,
+            -0.06771295458931689
+          ],
+          "quat_wxyz_compiled": [
+            0.9844240031111163,
+            0.0037907926704265228,
+            0.1756437244895799,
+            0.006655376551584765
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_hip_roll_link",
+          "mesh": {
+            "filename": "right_hip_roll_link.STL",
+            "sha256": "4c254ef66a356f492947f360dd931965477b631e3fcc841f91ccc46d945d54f6",
+            "bytes": 192684
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_hip_roll_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_hip_roll_link"
+        }
+      ]
+    },
+    "waist_roll_link": {
+      "urdf_count": 0,
+      "mujoco_active_count": 0,
+      "urdf_types": {},
+      "mujoco_types": {},
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [],
+      "mujoco_geoms": [
+        {
+          "geom_id": 34,
+          "type": "mesh",
+          "size_compiled": [
+            0.010002819748890392,
+            0.011002423400499218,
+            0.0214451063109399
+          ],
+          "pos_compiled": [
+            -4.478938102644661e-07,
+            -5.375318902658795e-07,
+            0.0075003359781740985
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "waist_roll_link",
+          "mesh": {
+            "filename": "waist_roll_link.STL",
+            "sha256": "34f0aa73f41131230be4d25876c944fdf6c24d62553f199ff8b980c15e8913df",
+            "bytes": 24184
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "waist_roll_link"
+        }
+      ]
+    },
+    "left_hip_yaw_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_hip_yaw_link",
+          "owner_body": "left_hip_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_hip_yaw_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_hip_yaw_link.STL",
+            "sha256": "a16d88aa6ddac8083aa7ad55ed317bea44b1fa003d314fba88965b7ed0f3b55b",
+            "bytes": 296284
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 7,
+          "type": "mesh",
+          "size_compiled": [
+            0.04467976829172957,
+            0.05994589625391779,
+            0.14643369141144041
+          ],
+          "pos_compiled": [
+            -0.030698236099282915,
+            -0.0031575123714920315,
+            -0.09263915858615535
+          ],
+          "quat_wxyz_compiled": [
+            0.6679268253027955,
+            0.15234409089414863,
+            0.1731665300724447,
+            0.7075863105468014
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_hip_yaw_link",
+          "mesh": {
+            "filename": "left_hip_yaw_link.STL",
+            "sha256": "a16d88aa6ddac8083aa7ad55ed317bea44b1fa003d314fba88965b7ed0f3b55b",
+            "bytes": 296284
+          }
+        },
+        {
+          "geom_id": 8,
+          "type": "mesh",
+          "size_compiled": [
+            0.04467976829172957,
+            0.05994589625391779,
+            0.14643369141144041
+          ],
+          "pos_compiled": [
+            -0.030698236099282915,
+            -0.0031575123714920315,
+            -0.09263915858615535
+          ],
+          "quat_wxyz_compiled": [
+            0.6679268253027955,
+            0.15234409089414863,
+            0.1731665300724447,
+            0.7075863105468014
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_hip_yaw_link",
+          "mesh": {
+            "filename": "left_hip_yaw_link.STL",
+            "sha256": "a16d88aa6ddac8083aa7ad55ed317bea44b1fa003d314fba88965b7ed0f3b55b",
+            "bytes": 296284
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_hip_yaw_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_hip_yaw_link"
+        }
+      ]
+    },
+    "right_hip_yaw_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_hip_yaw_link",
+          "owner_body": "right_hip_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_hip_yaw_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_hip_yaw_link.STL",
+            "sha256": "e479c2936ca2057e9eb2f7dff6c189b7419d7b8484dea0b298cbb36a2a6aa668",
+            "bytes": 296284
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 22,
+          "type": "mesh",
+          "size_compiled": [
+            0.04467782449949221,
+            0.059945091793372624,
+            0.1464325744860261
+          ],
+          "pos_compiled": [
+            -0.030699656369028997,
+            0.003158722541324976,
+            -0.09263954567921404
+          ],
+          "quat_wxyz_compiled": [
+            0.7076215256703519,
+            0.17315411960881574,
+            0.15235548851334926,
+            0.6678901349700558
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_hip_yaw_link",
+          "mesh": {
+            "filename": "right_hip_yaw_link.STL",
+            "sha256": "e479c2936ca2057e9eb2f7dff6c189b7419d7b8484dea0b298cbb36a2a6aa668",
+            "bytes": 296284
+          }
+        },
+        {
+          "geom_id": 23,
+          "type": "mesh",
+          "size_compiled": [
+            0.04467782449949221,
+            0.059945091793372624,
+            0.1464325744860261
+          ],
+          "pos_compiled": [
+            -0.030699656369028997,
+            0.003158722541324976,
+            -0.09263954567921404
+          ],
+          "quat_wxyz_compiled": [
+            0.7076215256703519,
+            0.17315411960881574,
+            0.15235548851334926,
+            0.6678901349700558
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_hip_yaw_link",
+          "mesh": {
+            "filename": "right_hip_yaw_link.STL",
+            "sha256": "e479c2936ca2057e9eb2f7dff6c189b7419d7b8484dea0b298cbb36a2a6aa668",
+            "bytes": 296284
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_hip_yaw_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_hip_yaw_link"
+        }
+      ]
+    },
+    "torso_link": {
+      "urdf_count": 4,
+      "mujoco_active_count": 4,
+      "urdf_types": {
+        "mesh": 4
+      },
+      "mujoco_types": {
+        "mesh": 4
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "torso_link",
+          "owner_body": "torso_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/torso_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "torso_link.STL",
+            "sha256": "e96d023f0368a4e3450b86ca5d4f10227d8141156a373e7da8cb3c93266523e0",
+            "bytes": 2232984
+          }
+        },
+        {
+          "source_link": "logo_link",
+          "owner_body": "torso_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/logo_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [
+            {
+              "child": "logo_link",
+              "parent": "torso_link",
+              "origin": {
+                "xyz": [
+                  0.0039635,
+                  0.0,
+                  -0.054
+                ],
+                "rpy": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "mesh": {
+            "filename": "logo_link.STL",
+            "sha256": "8571a0a19bc4916fa55f91449f51d5fdefd751000054865a842449429d5f155b",
+            "bytes": 243384
+          }
+        },
+        {
+          "source_link": "head_link",
+          "owner_body": "torso_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/head_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [
+            {
+              "child": "head_link",
+              "parent": "torso_link",
+              "origin": {
+                "xyz": [
+                  0.0039635,
+                  0.0,
+                  -0.054
+                ],
+                "rpy": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "mesh": {
+            "filename": "head_link.STL",
+            "sha256": "d297328b3569fc85074355e76cba6c889d19de5361224bcd3c5b8ce82e13b9b6",
+            "bytes": 337584
+          }
+        },
+        {
+          "source_link": "waist_support_link",
+          "owner_body": "torso_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/waist_support_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [
+            {
+              "child": "waist_support_link",
+              "parent": "torso_link",
+              "origin": {
+                "xyz": [
+                  0.0039635,
+                  0.0,
+                  -0.054
+                ],
+                "rpy": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "mesh": {
+            "filename": "waist_support_link.STL",
+            "sha256": "1fae9e1bb609848a1667d32eed8d6083ae443538a306843056a2a660f1b2926a",
+            "bytes": 150484
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 35,
+          "type": "mesh",
+          "size_compiled": [
+            0.07846258888060753,
+            0.1095424493056761,
+            0.1626871865849513
+          ],
+          "pos_compiled": [
+            0.004883773990760545,
+            0.002122432415161523,
+            0.13780783433329688
+          ],
+          "quat_wxyz_compiled": [
+            0.999985629175475,
+            0.0020443376354646195,
+            0.004474637869814798,
+            0.002130667054164369
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "torso_link",
+          "mesh": {
+            "filename": "torso_link.STL",
+            "sha256": "e96d023f0368a4e3450b86ca5d4f10227d8141156a373e7da8cb3c93266523e0",
+            "bytes": 2232984
+          }
+        },
+        {
+          "geom_id": 36,
+          "type": "mesh",
+          "size_compiled": [
+            0.07846258888060753,
+            0.1095424493056761,
+            0.1626871865849513
+          ],
+          "pos_compiled": [
+            0.004883773990760545,
+            0.002122432415161523,
+            0.13780783433329688
+          ],
+          "quat_wxyz_compiled": [
+            0.999985629175475,
+            0.0020443376354646195,
+            0.004474637869814798,
+            0.002130667054164369
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "torso_link",
+          "mesh": {
+            "filename": "torso_link.STL",
+            "sha256": "e96d023f0368a4e3450b86ca5d4f10227d8141156a373e7da8cb3c93266523e0",
+            "bytes": 2232984
+          }
+        },
+        {
+          "geom_id": 37,
+          "type": "mesh",
+          "size_compiled": [
+            0.014744601562371883,
+            0.0800769583211478,
+            0.07852277770781835
+          ],
+          "pos_compiled": [
+            0.0030190916936811904,
+            0.0011127782956188072,
+            0.21746039917874727
+          ],
+          "quat_wxyz_compiled": [
+            0.024694524690064723,
+            0.7080436764686444,
+            -0.02448663144382146,
+            0.705311801647779
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "logo_link",
+          "mesh": {
+            "filename": "logo_link.STL",
+            "sha256": "8571a0a19bc4916fa55f91449f51d5fdefd751000054865a842449429d5f155b",
+            "bytes": 243384
+          }
+        },
+        {
+          "geom_id": 38,
+          "type": "mesh",
+          "size_compiled": [
+            0.014744601562371883,
+            0.0800769583211478,
+            0.07852277770781835
+          ],
+          "pos_compiled": [
+            0.0030190916936811904,
+            0.0011127782956188072,
+            0.21746039917874727
+          ],
+          "quat_wxyz_compiled": [
+            0.024694524690064723,
+            0.7080436764686444,
+            -0.02448663144382146,
+            0.705311801647779
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "logo_link",
+          "mesh": {
+            "filename": "logo_link.STL",
+            "sha256": "8571a0a19bc4916fa55f91449f51d5fdefd751000054865a842449429d5f155b",
+            "bytes": 243384
+          }
+        },
+        {
+          "geom_id": 39,
+          "type": "mesh",
+          "size_compiled": [
+            0.071501376218162,
+            0.07780535116966321,
+            0.10652735352589049
+          ],
+          "pos_compiled": [
+            0.007200366851799712,
+            9.466976661816276e-05,
+            0.37524156007568416
+          ],
+          "quat_wxyz_compiled": [
+            0.9997696396961747,
+            5.484684442110983e-05,
+            0.021456061760689888,
+            0.0005494973394385437
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "head_link",
+          "mesh": {
+            "filename": "head_link.STL",
+            "sha256": "d297328b3569fc85074355e76cba6c889d19de5361224bcd3c5b8ce82e13b9b6",
+            "bytes": 337584
+          }
+        },
+        {
+          "geom_id": 40,
+          "type": "mesh",
+          "size_compiled": [
+            0.071501376218162,
+            0.07780535116966321,
+            0.10652735352589049
+          ],
+          "pos_compiled": [
+            0.007200366851799712,
+            9.466976661816276e-05,
+            0.37524156007568416
+          ],
+          "quat_wxyz_compiled": [
+            0.9997696396961747,
+            5.484684442110983e-05,
+            0.021456061760689888,
+            0.0005494973394385437
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "head_link",
+          "mesh": {
+            "filename": "head_link.STL",
+            "sha256": "d297328b3569fc85074355e76cba6c889d19de5361224bcd3c5b8ce82e13b9b6",
+            "bytes": 337584
+          }
+        },
+        {
+          "geom_id": 41,
+          "type": "mesh",
+          "size_compiled": [
+            0.02073712752453381,
+            0.05979633095911399,
+            0.06746622368844135
+          ],
+          "pos_compiled": [
+            0.003226570964462729,
+            8.064506001391946e-05,
+            -0.02242432014032736
+          ],
+          "quat_wxyz_compiled": [
+            0.5001044652835225,
+            0.49938656148020244,
+            -0.5006463243822019,
+            0.4998618248066718
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "waist_support_link",
+          "mesh": {
+            "filename": "waist_support_link.STL",
+            "sha256": "1fae9e1bb609848a1667d32eed8d6083ae443538a306843056a2a660f1b2926a",
+            "bytes": 150484
+          }
+        },
+        {
+          "geom_id": 42,
+          "type": "mesh",
+          "size_compiled": [
+            0.02073712752453381,
+            0.05979633095911399,
+            0.06746622368844135
+          ],
+          "pos_compiled": [
+            0.003226570964462729,
+            8.064506001391946e-05,
+            -0.02242432014032736
+          ],
+          "quat_wxyz_compiled": [
+            0.5001044652835225,
+            0.49938656148020244,
+            -0.5006463243822019,
+            0.4998618248066718
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "waist_support_link",
+          "mesh": {
+            "filename": "waist_support_link.STL",
+            "sha256": "1fae9e1bb609848a1667d32eed8d6083ae443538a306843056a2a660f1b2926a",
+            "bytes": 150484
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "torso_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "torso_link"
+        },
+        {
+          "pos": "0.0039635 0 -0.054",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "logo_link"
+        },
+        {
+          "pos": "0.0039635 0 -0.054",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "logo_link"
+        },
+        {
+          "pos": "0.0039635 0 -0.054",
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "head_link"
+        },
+        {
+          "pos": "0.0039635 0 -0.054",
+          "type": "mesh",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "head_link"
+        },
+        {
+          "pos": "0.0039635 0 -0.054",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "waist_support_link"
+        },
+        {
+          "pos": "0.0039635 0 -0.054",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "waist_support_link"
+        }
+      ]
+    },
+    "left_knee_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_knee_link",
+          "owner_body": "left_knee_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_knee_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_knee_link.STL",
+            "sha256": "8d92b9e3d3a636761150bb8025e32514c4602b91c7028d523ee42b3e632de477",
+            "bytes": 854884
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 9,
+          "type": "mesh",
+          "size_compiled": [
+            0.047702094423964565,
+            0.05718984642446587,
+            0.1927822019327025
+          ],
+          "pos_compiled": [
+            0.01229041176367447,
+            0.0027294407845290226,
+            -0.12275210014016037
+          ],
+          "quat_wxyz_compiled": [
+            0.7584882397082386,
+            -0.013823486358772666,
+            0.02938909695989448,
+            0.6508769333976048
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_knee_link",
+          "mesh": {
+            "filename": "left_knee_link.STL",
+            "sha256": "8d92b9e3d3a636761150bb8025e32514c4602b91c7028d523ee42b3e632de477",
+            "bytes": 854884
+          }
+        },
+        {
+          "geom_id": 10,
+          "type": "mesh",
+          "size_compiled": [
+            0.047702094423964565,
+            0.05718984642446587,
+            0.1927822019327025
+          ],
+          "pos_compiled": [
+            0.01229041176367447,
+            0.0027294407845290226,
+            -0.12275210014016037
+          ],
+          "quat_wxyz_compiled": [
+            0.7584882397082386,
+            -0.013823486358772666,
+            0.02938909695989448,
+            0.6508769333976048
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_knee_link",
+          "mesh": {
+            "filename": "left_knee_link.STL",
+            "sha256": "8d92b9e3d3a636761150bb8025e32514c4602b91c7028d523ee42b3e632de477",
+            "bytes": 854884
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_knee_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_knee_link"
+        }
+      ]
+    },
+    "right_knee_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_knee_link",
+          "owner_body": "right_knee_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_knee_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_knee_link.STL",
+            "sha256": "63c4008449c9bbe701a6e2b557b7a252e90cf3a5abcf54cee46862b9a69f8ec8",
+            "bytes": 852284
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 24,
+          "type": "mesh",
+          "size_compiled": [
+            0.04770454380632618,
+            0.05719109346475999,
+            0.19277953930776565
+          ],
+          "pos_compiled": [
+            0.012290840839311904,
+            -0.0027284185571872224,
+            -0.12275462830238623
+          ],
+          "quat_wxyz_compiled": [
+            0.650833851827543,
+            0.029380362563773615,
+            -0.013819361063452263,
+            0.75852562044452
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_knee_link",
+          "mesh": {
+            "filename": "right_knee_link.STL",
+            "sha256": "63c4008449c9bbe701a6e2b557b7a252e90cf3a5abcf54cee46862b9a69f8ec8",
+            "bytes": 852284
+          }
+        },
+        {
+          "geom_id": 25,
+          "type": "mesh",
+          "size_compiled": [
+            0.04770454380632618,
+            0.05719109346475999,
+            0.19277953930776565
+          ],
+          "pos_compiled": [
+            0.012290840839311904,
+            -0.0027284185571872224,
+            -0.12275462830238623
+          ],
+          "quat_wxyz_compiled": [
+            0.650833851827543,
+            0.029380362563773615,
+            -0.013819361063452263,
+            0.75852562044452
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_knee_link",
+          "mesh": {
+            "filename": "right_knee_link.STL",
+            "sha256": "63c4008449c9bbe701a6e2b557b7a252e90cf3a5abcf54cee46862b9a69f8ec8",
+            "bytes": 852284
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_knee_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_knee_link"
+        }
+      ]
+    },
+    "left_shoulder_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "cylinder": 1
+      },
+      "mujoco_types": {
+        "cylinder": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_shoulder_pitch_link",
+          "owner_body": "left_shoulder_pitch_link",
+          "type": "cylinder",
+          "parameters": {
+            "radius": "0.03",
+            "length": "0.05"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.04,
+              -0.01
+            ],
+            "rpy": [
+              0.0,
+              1.5707963267948966,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 43,
+          "type": "mesh",
+          "size_compiled": [
+            0.03960789161825496,
+            0.03278298709534793,
+            0.0570371013381971
+          ],
+          "pos_compiled": [
+            -2.524160950152245e-05,
+            0.03454218177570185,
+            -0.008909194000553549
+          ],
+          "quat_wxyz_compiled": [
+            0.6958300035325116,
+            0.20867385635330837,
+            -0.20283088469077526,
+            0.6566090618276164
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_shoulder_pitch_link",
+          "mesh": {
+            "filename": "left_shoulder_pitch_link.STL",
+            "sha256": "f0d1cfd02fcf0d42f95e678eeca33da3afbcc366ffba5c052847773ec4f31d52",
+            "bytes": 176784
+          }
+        },
+        {
+          "geom_id": 44,
+          "type": "cylinder",
+          "size_compiled": [
+            0.03,
+            0.025,
+            0.0
+          ],
+          "pos_compiled": [
+            0.0,
+            0.04,
+            -0.01
+          ],
+          "quat_wxyz_compiled": [
+            0.7071067811865475,
+            0.0,
+            0.7071067811865475,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_shoulder_pitch_link"
+        },
+        {
+          "size": "0.03 0.025",
+          "pos": "0 0.04 -0.01",
+          "quat": "0.707107 0 0.707107 0",
+          "type": "cylinder",
+          "rgba": "0.7 0.7 0.7 1"
+        }
+      ]
+    },
+    "right_shoulder_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "cylinder": 1
+      },
+      "mujoco_types": {
+        "cylinder": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_shoulder_pitch_link",
+          "owner_body": "right_shoulder_pitch_link",
+          "type": "cylinder",
+          "parameters": {
+            "radius": "0.03",
+            "length": "0.05"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              -0.04,
+              -0.01
+            ],
+            "rpy": [
+              0.0,
+              1.5707963267948966,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 59,
+          "type": "mesh",
+          "size_compiled": [
+            0.039608753917672546,
+            0.03279728609253592,
+            0.05703611190792765
+          ],
+          "pos_compiled": [
+            -2.4137104255368755e-05,
+            -0.0345432594895927,
+            -0.008909147962374762
+          ],
+          "quat_wxyz_compiled": [
+            0.6564537054263138,
+            -0.20270377523849062,
+            0.20879522283904814,
+            0.6959772029712752
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_shoulder_pitch_link",
+          "mesh": {
+            "filename": "right_shoulder_pitch_link.STL",
+            "sha256": "24cdb387e0128dfe602770a81c56cdce3a0181d34d039a11d1aaf8819b7b8c02",
+            "bytes": 176784
+          }
+        },
+        {
+          "geom_id": 60,
+          "type": "cylinder",
+          "size_compiled": [
+            0.03,
+            0.025,
+            0.0
+          ],
+          "pos_compiled": [
+            0.0,
+            -0.04,
+            -0.01
+          ],
+          "quat_wxyz_compiled": [
+            0.7071067811865475,
+            0.0,
+            0.7071067811865475,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_shoulder_pitch_link"
+        },
+        {
+          "size": "0.03 0.025",
+          "pos": "0 -0.04 -0.01",
+          "quat": "0.707107 0 0.707107 0",
+          "type": "cylinder",
+          "rgba": "0.7 0.7 0.7 1"
+        }
+      ]
+    },
+    "left_ankle_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_ankle_pitch_link",
+          "owner_body": "left_ankle_pitch_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_ankle_pitch_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_ankle_pitch_link.STL",
+            "sha256": "d49e3abc6f5b12e532062cd575b87b5ef40cd2a3fc18f54a1ca5bba4f773d51d",
+            "bytes": 71184
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 11,
+          "type": "mesh",
+          "size_compiled": [
+            0.006501062332446817,
+            0.017950470704919473,
+            0.02378830545899051
+          ],
+          "pos_compiled": [
+            -0.004106198395375143,
+            5.887730678462465e-05,
+            -0.008573513698468344
+          ],
+          "quat_wxyz_compiled": [
+            0.6766703165258261,
+            0.2052249564084227,
+            0.2052249564084227,
+            0.6766703165258261
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_ankle_pitch_link",
+          "mesh": {
+            "filename": "left_ankle_pitch_link.STL",
+            "sha256": "d49e3abc6f5b12e532062cd575b87b5ef40cd2a3fc18f54a1ca5bba4f773d51d",
+            "bytes": 71184
+          }
+        },
+        {
+          "geom_id": 12,
+          "type": "mesh",
+          "size_compiled": [
+            0.006501062332446817,
+            0.017950470704919473,
+            0.02378830545899051
+          ],
+          "pos_compiled": [
+            -0.004106198395375143,
+            5.887730678462465e-05,
+            -0.008573513698468344
+          ],
+          "quat_wxyz_compiled": [
+            0.6766703165258261,
+            0.2052249564084227,
+            0.2052249564084227,
+            0.6766703165258261
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_ankle_pitch_link",
+          "mesh": {
+            "filename": "left_ankle_pitch_link.STL",
+            "sha256": "d49e3abc6f5b12e532062cd575b87b5ef40cd2a3fc18f54a1ca5bba4f773d51d",
+            "bytes": 71184
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_ankle_pitch_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_ankle_pitch_link"
+        }
+      ]
+    },
+    "right_ankle_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_ankle_pitch_link",
+          "owner_body": "right_ankle_pitch_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_ankle_pitch_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_ankle_pitch_link.STL",
+            "sha256": "15be426539ec1be70246d4d82a168806db64a41301af8b35c197a33348c787a9",
+            "bytes": 71184
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 26,
+          "type": "mesh",
+          "size_compiled": [
+            0.00650126275920316,
+            0.01795078376510955,
+            0.023787577152969808
+          ],
+          "pos_compiled": [
+            -0.0041065949955294695,
+            -5.9077733540970835e-05,
+            -0.00857303102905033
+          ],
+          "quat_wxyz_compiled": [
+            0.6766811215240474,
+            0.20518932665457545,
+            0.20518932665457545,
+            0.6766811215240474
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_ankle_pitch_link",
+          "mesh": {
+            "filename": "right_ankle_pitch_link.STL",
+            "sha256": "15be426539ec1be70246d4d82a168806db64a41301af8b35c197a33348c787a9",
+            "bytes": 71184
+          }
+        },
+        {
+          "geom_id": 27,
+          "type": "mesh",
+          "size_compiled": [
+            0.00650126275920316,
+            0.01795078376510955,
+            0.023787577152969808
+          ],
+          "pos_compiled": [
+            -0.0041065949955294695,
+            -5.9077733540970835e-05,
+            -0.00857303102905033
+          ],
+          "quat_wxyz_compiled": [
+            0.6766811215240474,
+            0.20518932665457545,
+            0.20518932665457545,
+            0.6766811215240474
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_ankle_pitch_link",
+          "mesh": {
+            "filename": "right_ankle_pitch_link.STL",
+            "sha256": "15be426539ec1be70246d4d82a168806db64a41301af8b35c197a33348c787a9",
+            "bytes": 71184
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_ankle_pitch_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_ankle_pitch_link"
+        }
+      ]
+    },
+    "left_shoulder_roll_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "cylinder": 1
+      },
+      "mujoco_types": {
+        "cylinder": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_shoulder_roll_link",
+          "owner_body": "left_shoulder_roll_link",
+          "type": "cylinder",
+          "parameters": {
+            "radius": "0.03",
+            "length": "0.03"
+          },
+          "local_origin": {
+            "xyz": [
+              -0.004,
+              0.006,
+              -0.053
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 45,
+          "type": "mesh",
+          "size_compiled": [
+            0.037680907948668116,
+            0.04087722069354931,
+            0.07146865602112785
+          ],
+          "pos_compiled": [
+            3.078866230346007e-05,
+            0.007747256915819465,
+            -0.03750622953852636
+          ],
+          "quat_wxyz_compiled": [
+            0.7067279626608832,
+            0.029288017426143606,
+            -0.02685167543214638,
+            0.7063687325716869
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_shoulder_roll_link",
+          "mesh": {
+            "filename": "left_shoulder_roll_link.STL",
+            "sha256": "fb9df21687773522598dc384f1a2945c7519f11cbc8bd372a49170316d6eee88",
+            "bytes": 400284
+          }
+        },
+        {
+          "geom_id": 46,
+          "type": "cylinder",
+          "size_compiled": [
+            0.03,
+            0.015,
+            0.0
+          ],
+          "pos_compiled": [
+            -0.004,
+            0.006,
+            -0.053
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_shoulder_roll_link"
+        },
+        {
+          "size": "0.03 0.015",
+          "pos": "-0.004 0.006 -0.053",
+          "type": "cylinder",
+          "rgba": "0.7 0.7 0.7 1"
+        }
+      ]
+    },
+    "right_shoulder_roll_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "cylinder": 1
+      },
+      "mujoco_types": {
+        "cylinder": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_shoulder_roll_link",
+          "owner_body": "right_shoulder_roll_link",
+          "type": "cylinder",
+          "parameters": {
+            "radius": "0.03",
+            "length": "0.03"
+          },
+          "local_origin": {
+            "xyz": [
+              -0.004,
+              -0.006,
+              -0.053
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 61,
+          "type": "mesh",
+          "size_compiled": [
+            0.03767740847290414,
+            0.040877952122464645,
+            0.07146744160832695
+          ],
+          "pos_compiled": [
+            3.0647723212395196e-05,
+            -0.007746894558775755,
+            -0.03750597545142516
+          ],
+          "quat_wxyz_compiled": [
+            0.7064055160226007,
+            -0.026860450054343826,
+            0.029274606020447045,
+            0.7066914182286853
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_shoulder_roll_link",
+          "mesh": {
+            "filename": "right_shoulder_roll_link.STL",
+            "sha256": "962b97c48f9ce9e8399f45dd9522e0865d19aa9fd299406b2d475a8fc4a53e81",
+            "bytes": 401884
+          }
+        },
+        {
+          "geom_id": 62,
+          "type": "cylinder",
+          "size_compiled": [
+            0.03,
+            0.015,
+            0.0
+          ],
+          "pos_compiled": [
+            -0.004,
+            -0.006,
+            -0.053
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_shoulder_roll_link"
+        },
+        {
+          "size": "0.03 0.015",
+          "pos": "-0.004 -0.006 -0.053",
+          "type": "cylinder",
+          "rgba": "0.7 0.7 0.7 1"
+        }
+      ]
+    },
+    "left_ankle_roll_link": {
+      "urdf_count": 4,
+      "mujoco_active_count": 4,
+      "urdf_types": {
+        "sphere": 4
+      },
+      "mujoco_types": {
+        "sphere": 4
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_ankle_roll_link",
+          "owner_body": "left_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              -0.05,
+              0.025,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        },
+        {
+          "source_link": "left_ankle_roll_link",
+          "owner_body": "left_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              -0.05,
+              -0.025,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        },
+        {
+          "source_link": "left_ankle_roll_link",
+          "owner_body": "left_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              0.12,
+              0.03,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        },
+        {
+          "source_link": "left_ankle_roll_link",
+          "owner_body": "left_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              0.12,
+              -0.03,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 13,
+          "type": "mesh",
+          "size_compiled": [
+            0.03863906045599862,
+            0.03783927626124407,
+            0.11717886395655677
+          ],
+          "pos_compiled": [
+            0.02646435804254272,
+            7.351326310042785e-05,
+            -0.014106210048355583
+          ],
+          "quat_wxyz_compiled": [
+            -0.0005721812174444563,
+            0.7352857380118873,
+            -0.0007274134707652147,
+            0.6777566133610318
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_ankle_roll_link",
+          "mesh": {
+            "filename": "left_ankle_roll_link.STL",
+            "sha256": "c4092af943141d4d9f74232f3cfa345afc6565f46a077793b8ae0e68b39dc33f",
+            "bytes": 653384
+          }
+        },
+        {
+          "geom_id": 14,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            -0.05,
+            0.025,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        },
+        {
+          "geom_id": 15,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            -0.05,
+            -0.025,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        },
+        {
+          "geom_id": 16,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            0.12,
+            0.03,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        },
+        {
+          "geom_id": 17,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            0.12,
+            -0.03,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "left_ankle_roll_link"
+        },
+        {
+          "size": "0.005",
+          "pos": "-0.05 0.025 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        },
+        {
+          "size": "0.005",
+          "pos": "-0.05 -0.025 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        },
+        {
+          "size": "0.005",
+          "pos": "0.12 0.03 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        },
+        {
+          "size": "0.005",
+          "pos": "0.12 -0.03 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        }
+      ]
+    },
+    "right_ankle_roll_link": {
+      "urdf_count": 4,
+      "mujoco_active_count": 4,
+      "urdf_types": {
+        "sphere": 4
+      },
+      "mujoco_types": {
+        "sphere": 4
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_ankle_roll_link",
+          "owner_body": "right_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              -0.05,
+              0.025,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        },
+        {
+          "source_link": "right_ankle_roll_link",
+          "owner_body": "right_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              -0.05,
+              -0.025,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        },
+        {
+          "source_link": "right_ankle_roll_link",
+          "owner_body": "right_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              0.12,
+              0.03,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        },
+        {
+          "source_link": "right_ankle_roll_link",
+          "owner_body": "right_ankle_roll_link",
+          "type": "sphere",
+          "parameters": {
+            "radius": "0.005"
+          },
+          "local_origin": {
+            "xyz": [
+              0.12,
+              -0.03,
+              -0.03
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": []
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 28,
+          "type": "mesh",
+          "size_compiled": [
+            0.03863891193000699,
+            0.03783605173514678,
+            0.11717378231508603
+          ],
+          "pos_compiled": [
+            0.026469481697172777,
+            -7.266444317600382e-05,
+            -0.014106435744604889
+          ],
+          "quat_wxyz_compiled": [
+            0.0005425576983837388,
+            0.7352870828384792,
+            0.0007188457215306365,
+            0.6777551878833951
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_ankle_roll_link",
+          "mesh": {
+            "filename": "right_ankle_roll_link.STL",
+            "sha256": "4b66222ea56653e627711b56d0a8949b4920da5df091da0ceb343f54e884e3a5",
+            "bytes": 653784
+          }
+        },
+        {
+          "geom_id": 29,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            -0.05,
+            0.025,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        },
+        {
+          "geom_id": 30,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            -0.05,
+            -0.025,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        },
+        {
+          "geom_id": 31,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            0.12,
+            0.03,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        },
+        {
+          "geom_id": 32,
+          "type": "sphere",
+          "size_compiled": [
+            0.005,
+            0.0,
+            0.0
+          ],
+          "pos_compiled": [
+            0.12,
+            -0.03,
+            -0.03
+          ],
+          "quat_wxyz_compiled": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.2 0.2 0.2 1",
+          "mesh": "right_ankle_roll_link"
+        },
+        {
+          "size": "0.005",
+          "pos": "-0.05 0.025 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        },
+        {
+          "size": "0.005",
+          "pos": "-0.05 -0.025 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        },
+        {
+          "size": "0.005",
+          "pos": "0.12 0.03 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        },
+        {
+          "size": "0.005",
+          "pos": "0.12 -0.03 -0.03",
+          "rgba": "0.2 0.2 0.2 1"
+        }
+      ]
+    },
+    "left_shoulder_yaw_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_shoulder_yaw_link",
+          "owner_body": "left_shoulder_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_shoulder_yaw_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_shoulder_yaw_link.STL",
+            "sha256": "1aa97e9748e924336567992181f78c7cd0652fd52a4afcca3df6b2ef6f9e712e",
+            "bytes": 249184
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 47,
+          "type": "mesh",
+          "size_compiled": [
+            0.03749777975869982,
+            0.04317351574210839,
+            0.08793232028504863
+          ],
+          "pos_compiled": [
+            0.008049665594003904,
+            -0.00420180564637434,
+            -0.048209927243695244
+          ],
+          "quat_wxyz_compiled": [
+            0.6590952894867647,
+            -0.12799248347394035,
+            -0.04382988802780461,
+            0.7397906896318728
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_shoulder_yaw_link",
+          "mesh": {
+            "filename": "left_shoulder_yaw_link.STL",
+            "sha256": "1aa97e9748e924336567992181f78c7cd0652fd52a4afcca3df6b2ef6f9e712e",
+            "bytes": 249184
+          }
+        },
+        {
+          "geom_id": 48,
+          "type": "mesh",
+          "size_compiled": [
+            0.03749777975869982,
+            0.04317351574210839,
+            0.08793232028504863
+          ],
+          "pos_compiled": [
+            0.008049665594003904,
+            -0.00420180564637434,
+            -0.048209927243695244
+          ],
+          "quat_wxyz_compiled": [
+            0.6590952894867647,
+            -0.12799248347394035,
+            -0.04382988802780461,
+            0.7397906896318728
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_shoulder_yaw_link",
+          "mesh": {
+            "filename": "left_shoulder_yaw_link.STL",
+            "sha256": "1aa97e9748e924336567992181f78c7cd0652fd52a4afcca3df6b2ef6f9e712e",
+            "bytes": 249184
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_shoulder_yaw_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_shoulder_yaw_link"
+        }
+      ]
+    },
+    "right_shoulder_yaw_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_shoulder_yaw_link",
+          "owner_body": "right_shoulder_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_shoulder_yaw_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_shoulder_yaw_link.STL",
+            "sha256": "a0b76489271da0c72461a344c9ffb0f0c6e64f019ea5014c1624886c442a2fe5",
+            "bytes": 249984
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 63,
+          "type": "mesh",
+          "size_compiled": [
+            0.03749643937274193,
+            0.043175452104045706,
+            0.08793277396408505
+          ],
+          "pos_compiled": [
+            0.00804956885105232,
+            0.00420282487216018,
+            -0.04821007683406935
+          ],
+          "quat_wxyz_compiled": [
+            0.7397526427295545,
+            -0.04387406309255658,
+            -0.12799195093100968,
+            0.6591351565948108
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_shoulder_yaw_link",
+          "mesh": {
+            "filename": "right_shoulder_yaw_link.STL",
+            "sha256": "a0b76489271da0c72461a344c9ffb0f0c6e64f019ea5014c1624886c442a2fe5",
+            "bytes": 249984
+          }
+        },
+        {
+          "geom_id": 64,
+          "type": "mesh",
+          "size_compiled": [
+            0.03749643937274193,
+            0.043175452104045706,
+            0.08793277396408505
+          ],
+          "pos_compiled": [
+            0.00804956885105232,
+            0.00420282487216018,
+            -0.04821007683406935
+          ],
+          "quat_wxyz_compiled": [
+            0.7397526427295545,
+            -0.04387406309255658,
+            -0.12799195093100968,
+            0.6591351565948108
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_shoulder_yaw_link",
+          "mesh": {
+            "filename": "right_shoulder_yaw_link.STL",
+            "sha256": "a0b76489271da0c72461a344c9ffb0f0c6e64f019ea5014c1624886c442a2fe5",
+            "bytes": 249984
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_shoulder_yaw_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_shoulder_yaw_link"
+        }
+      ]
+    },
+    "left_elbow_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_elbow_link",
+          "owner_body": "left_elbow_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_elbow_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_elbow_link.STL",
+            "sha256": "fa752198accd104d5c4c3a01382e45165b944fbbc5acce085059223324e5bed3",
+            "bytes": 88784
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 49,
+          "type": "mesh",
+          "size_compiled": [
+            0.03916565137230176,
+            0.036663195413545964,
+            0.08508509588816798
+          ],
+          "pos_compiled": [
+            0.053574244613676256,
+            0.008583805643290808,
+            -0.008537761350154273
+          ],
+          "quat_wxyz_compiled": [
+            0.5296103616188073,
+            0.6190072892096155,
+            0.4166189712691031,
+            0.4034494683972658
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_elbow_link",
+          "mesh": {
+            "filename": "left_elbow_link.STL",
+            "sha256": "fa752198accd104d5c4c3a01382e45165b944fbbc5acce085059223324e5bed3",
+            "bytes": 88784
+          }
+        },
+        {
+          "geom_id": 50,
+          "type": "mesh",
+          "size_compiled": [
+            0.03916565137230176,
+            0.036663195413545964,
+            0.08508509588816798
+          ],
+          "pos_compiled": [
+            0.053574244613676256,
+            0.008583805643290808,
+            -0.008537761350154273
+          ],
+          "quat_wxyz_compiled": [
+            0.5296103616188073,
+            0.6190072892096155,
+            0.4166189712691031,
+            0.4034494683972658
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_elbow_link",
+          "mesh": {
+            "filename": "left_elbow_link.STL",
+            "sha256": "fa752198accd104d5c4c3a01382e45165b944fbbc5acce085059223324e5bed3",
+            "bytes": 88784
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_elbow_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_elbow_link"
+        }
+      ]
+    },
+    "right_elbow_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_elbow_link",
+          "owner_body": "right_elbow_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_elbow_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_elbow_link.STL",
+            "sha256": "1be925d7aa268bb8fddf5362b9173066890c7d32092c05638608126e59d1e2ab",
+            "bytes": 88784
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 65,
+          "type": "mesh",
+          "size_compiled": [
+            0.03916483455884125,
+            0.0366641260428503,
+            0.0850859925960606
+          ],
+          "pos_compiled": [
+            0.05357441187591211,
+            -0.008582284246788056,
+            -0.008536567848057683
+          ],
+          "quat_wxyz_compiled": [
+            0.40348089688793276,
+            0.41660294868818604,
+            0.6190214736578522,
+            0.5295824431958464
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_elbow_link",
+          "mesh": {
+            "filename": "right_elbow_link.STL",
+            "sha256": "1be925d7aa268bb8fddf5362b9173066890c7d32092c05638608126e59d1e2ab",
+            "bytes": 88784
+          }
+        },
+        {
+          "geom_id": 66,
+          "type": "mesh",
+          "size_compiled": [
+            0.03916483455884125,
+            0.0366641260428503,
+            0.0850859925960606
+          ],
+          "pos_compiled": [
+            0.05357441187591211,
+            -0.008582284246788056,
+            -0.008536567848057683
+          ],
+          "quat_wxyz_compiled": [
+            0.40348089688793276,
+            0.41660294868818604,
+            0.6190214736578522,
+            0.5295824431958464
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_elbow_link",
+          "mesh": {
+            "filename": "right_elbow_link.STL",
+            "sha256": "1be925d7aa268bb8fddf5362b9173066890c7d32092c05638608126e59d1e2ab",
+            "bytes": 88784
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_elbow_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_elbow_link"
+        }
+      ]
+    },
+    "left_wrist_roll_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_wrist_roll_link",
+          "owner_body": "left_wrist_roll_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_wrist_roll_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_wrist_roll_link.STL",
+            "sha256": "edc387c9a0ba8c2237e9b296d32531426fabeb6f53e58df45c76106bca74148c",
+            "bytes": 356184
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 51,
+          "type": "mesh",
+          "size_compiled": [
+            0.030003017900639216,
+            0.03811245675682164,
+            0.03104121818315674
+          ],
+          "pos_compiled": [
+            0.018657984394854582,
+            5.9793423268075494e-06,
+            -1.5958652824487767e-07
+          ],
+          "quat_wxyz_compiled": [
+            0.5081027631960473,
+            0.49185795611331934,
+            -0.5080344446425411,
+            0.49174011031978776
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_wrist_roll_link",
+          "mesh": {
+            "filename": "left_wrist_roll_link.STL",
+            "sha256": "edc387c9a0ba8c2237e9b296d32531426fabeb6f53e58df45c76106bca74148c",
+            "bytes": 356184
+          }
+        },
+        {
+          "geom_id": 52,
+          "type": "mesh",
+          "size_compiled": [
+            0.030003017900639216,
+            0.03811245675682164,
+            0.03104121818315674
+          ],
+          "pos_compiled": [
+            0.018657984394854582,
+            5.9793423268075494e-06,
+            -1.5958652824487767e-07
+          ],
+          "quat_wxyz_compiled": [
+            0.5081027631960473,
+            0.49185795611331934,
+            -0.5080344446425411,
+            0.49174011031978776
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_wrist_roll_link",
+          "mesh": {
+            "filename": "left_wrist_roll_link.STL",
+            "sha256": "edc387c9a0ba8c2237e9b296d32531426fabeb6f53e58df45c76106bca74148c",
+            "bytes": 356184
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_wrist_roll_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_wrist_roll_link"
+        }
+      ]
+    },
+    "right_wrist_roll_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_wrist_roll_link",
+          "owner_body": "right_wrist_roll_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_wrist_roll_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_wrist_roll_link.STL",
+            "sha256": "a7ee9212ff5b94d6cb7f52bb1bbf3f352194d5b598acff74f4c77d340c5b344f",
+            "bytes": 356084
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 67,
+          "type": "mesh",
+          "size_compiled": [
+            0.030001928869753242,
+            0.03811301321342589,
+            0.031041551065035665
+          ],
+          "pos_compiled": [
+            0.018657941307464523,
+            -5.957828778852661e-06,
+            -4.83245646150392e-07
+          ],
+          "quat_wxyz_compiled": [
+            0.49182924462330074,
+            0.5081087012772764,
+            -0.4917576107050311,
+            0.5080393627793762
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_wrist_roll_link",
+          "mesh": {
+            "filename": "right_wrist_roll_link.STL",
+            "sha256": "a7ee9212ff5b94d6cb7f52bb1bbf3f352194d5b598acff74f4c77d340c5b344f",
+            "bytes": 356084
+          }
+        },
+        {
+          "geom_id": 68,
+          "type": "mesh",
+          "size_compiled": [
+            0.030001928869753242,
+            0.03811301321342589,
+            0.031041551065035665
+          ],
+          "pos_compiled": [
+            0.018657941307464523,
+            -5.957828778852661e-06,
+            -4.83245646150392e-07
+          ],
+          "quat_wxyz_compiled": [
+            0.49182924462330074,
+            0.5081087012772764,
+            -0.4917576107050311,
+            0.5080393627793762
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_wrist_roll_link",
+          "mesh": {
+            "filename": "right_wrist_roll_link.STL",
+            "sha256": "a7ee9212ff5b94d6cb7f52bb1bbf3f352194d5b598acff74f4c77d340c5b344f",
+            "bytes": 356084
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_wrist_roll_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_wrist_roll_link"
+        }
+      ]
+    },
+    "left_wrist_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_wrist_pitch_link",
+          "owner_body": "left_wrist_pitch_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_wrist_pitch_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_wrist_pitch_link.STL",
+            "sha256": "b251d8e05047f695d0f536cd78c11973cfa4e78d08cfe82759336cc3471de3a9",
+            "bytes": 85984
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 53,
+          "type": "mesh",
+          "size_compiled": [
+            0.03289195852043946,
+            0.03287431259878393,
+            0.05187041908954562
+          ],
+          "pos_compiled": [
+            0.02300019707036519,
+            -0.0005173613094355222,
+            -0.000518381947122207
+          ],
+          "quat_wxyz_compiled": [
+            -0.26617292448079033,
+            0.666186194023161,
+            -0.2579863723001508,
+            0.6471406036354779
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_wrist_pitch_link",
+          "mesh": {
+            "filename": "left_wrist_pitch_link.STL",
+            "sha256": "b251d8e05047f695d0f536cd78c11973cfa4e78d08cfe82759336cc3471de3a9",
+            "bytes": 85984
+          }
+        },
+        {
+          "geom_id": 54,
+          "type": "mesh",
+          "size_compiled": [
+            0.03289195852043946,
+            0.03287431259878393,
+            0.05187041908954562
+          ],
+          "pos_compiled": [
+            0.02300019707036519,
+            -0.0005173613094355222,
+            -0.000518381947122207
+          ],
+          "quat_wxyz_compiled": [
+            -0.26617292448079033,
+            0.666186194023161,
+            -0.2579863723001508,
+            0.6471406036354779
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_wrist_pitch_link",
+          "mesh": {
+            "filename": "left_wrist_pitch_link.STL",
+            "sha256": "b251d8e05047f695d0f536cd78c11973cfa4e78d08cfe82759336cc3471de3a9",
+            "bytes": 85984
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_wrist_pitch_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_wrist_pitch_link"
+        }
+      ]
+    },
+    "right_wrist_pitch_link": {
+      "urdf_count": 1,
+      "mujoco_active_count": 1,
+      "urdf_types": {
+        "mesh": 1
+      },
+      "mujoco_types": {
+        "mesh": 1
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_wrist_pitch_link",
+          "owner_body": "right_wrist_pitch_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_wrist_pitch_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_wrist_pitch_link.STL",
+            "sha256": "d22f8f3b3127f15a63e5be1ee273cd5075786c3142f1c3d9f76cbf43d2a26477",
+            "bytes": 79584
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 69,
+          "type": "mesh",
+          "size_compiled": [
+            0.03272681549353626,
+            0.03270843953096671,
+            0.05187056952181719
+          ],
+          "pos_compiled": [
+            0.022999880367268993,
+            0.0005172208304745039,
+            -0.0005182067564729859
+          ],
+          "quat_wxyz_compiled": [
+            0.2735920468671403,
+            0.6631815093261966,
+            0.26562105794695734,
+            0.6440365914713384
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_wrist_pitch_link",
+          "mesh": {
+            "filename": "right_wrist_pitch_link.STL",
+            "sha256": "d22f8f3b3127f15a63e5be1ee273cd5075786c3142f1c3d9f76cbf43d2a26477",
+            "bytes": 79584
+          }
+        },
+        {
+          "geom_id": 70,
+          "type": "mesh",
+          "size_compiled": [
+            0.03272681549353626,
+            0.03270843953096671,
+            0.05187056952181719
+          ],
+          "pos_compiled": [
+            0.022999880367268993,
+            0.0005172208304745039,
+            -0.0005182067564729859
+          ],
+          "quat_wxyz_compiled": [
+            0.2735920468671403,
+            0.6631815093261966,
+            0.26562105794695734,
+            0.6440365914713384
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_wrist_pitch_link",
+          "mesh": {
+            "filename": "right_wrist_pitch_link.STL",
+            "sha256": "d22f8f3b3127f15a63e5be1ee273cd5075786c3142f1c3d9f76cbf43d2a26477",
+            "bytes": 79584
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_wrist_pitch_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_wrist_pitch_link"
+        }
+      ]
+    },
+    "left_wrist_yaw_link": {
+      "urdf_count": 2,
+      "mujoco_active_count": 2,
+      "urdf_types": {
+        "mesh": 2
+      },
+      "mujoco_types": {
+        "mesh": 2
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "left_wrist_yaw_link",
+          "owner_body": "left_wrist_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_wrist_yaw_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "left_wrist_yaw_link.STL",
+            "sha256": "83f8fb3a726bf9613d65dd14f0f447cb918c3c95b3938042a0c9c09749267d3b",
+            "bytes": 318684
+          }
+        },
+        {
+          "source_link": "left_rubber_hand",
+          "owner_body": "left_wrist_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/left_rubber_hand.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [
+            {
+              "child": "left_rubber_hand",
+              "parent": "left_wrist_yaw_link",
+              "origin": {
+                "xyz": [
+                  0.0415,
+                  0.003,
+                  0.0
+                ],
+                "rpy": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "mesh": {
+            "filename": "left_rubber_hand.STL",
+            "sha256": "cff2221a690fa69303f61fce68f2d155c1517b52efb6ca9262dd56e0bc6e70fe",
+            "bytes": 2287484
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 55,
+          "type": "mesh",
+          "size_compiled": [
+            0.02808902444514875,
+            0.039546509676416715,
+            0.031050178505069644
+          ],
+          "pos_compiled": [
+            0.020643364729886877,
+            0.0009027484895771055,
+            2.863405704168882e-06
+          ],
+          "quat_wxyz_compiled": [
+            0.6698020120037601,
+            -0.013703155596447554,
+            -0.013858749150856364,
+            0.7422839236534692
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_wrist_yaw_link",
+          "mesh": {
+            "filename": "left_wrist_yaw_link.STL",
+            "sha256": "83f8fb3a726bf9613d65dd14f0f447cb918c3c95b3938042a0c9c09749267d3b",
+            "bytes": 318684
+          }
+        },
+        {
+          "geom_id": 56,
+          "type": "mesh",
+          "size_compiled": [
+            0.02808902444514875,
+            0.039546509676416715,
+            0.031050178505069644
+          ],
+          "pos_compiled": [
+            0.020643364729886877,
+            0.0009027484895771055,
+            2.863405704168882e-06
+          ],
+          "quat_wxyz_compiled": [
+            0.6698020120037601,
+            -0.013703155596447554,
+            -0.013858749150856364,
+            0.7422839236534692
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_wrist_yaw_link",
+          "mesh": {
+            "filename": "left_wrist_yaw_link.STL",
+            "sha256": "83f8fb3a726bf9613d65dd14f0f447cb918c3c95b3938042a0c9c09749267d3b",
+            "bytes": 318684
+          }
+        },
+        {
+          "geom_id": 57,
+          "type": "mesh",
+          "size_compiled": [
+            0.025800636590747644,
+            0.06155804249457021,
+            0.07424769453291462
+          ],
+          "pos_compiled": [
+            0.10613010179746868,
+            -0.003684766726099308,
+            0.00309993820831831
+          ],
+          "quat_wxyz_compiled": [
+            0.5425682207664707,
+            0.5798537572722205,
+            0.4250086380952928,
+            0.4344617400139879
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "left_rubber_hand",
+          "mesh": {
+            "filename": "left_rubber_hand.STL",
+            "sha256": "cff2221a690fa69303f61fce68f2d155c1517b52efb6ca9262dd56e0bc6e70fe",
+            "bytes": 2287484
+          }
+        },
+        {
+          "geom_id": 58,
+          "type": "mesh",
+          "size_compiled": [
+            0.025800636590747644,
+            0.06155804249457021,
+            0.07424769453291462
+          ],
+          "pos_compiled": [
+            0.10613010179746868,
+            -0.003684766726099308,
+            0.00309993820831831
+          ],
+          "quat_wxyz_compiled": [
+            0.5425682207664707,
+            0.5798537572722205,
+            0.4250086380952928,
+            0.4344617400139879
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "left_rubber_hand",
+          "mesh": {
+            "filename": "left_rubber_hand.STL",
+            "sha256": "cff2221a690fa69303f61fce68f2d155c1517b52efb6ca9262dd56e0bc6e70fe",
+            "bytes": 2287484
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_wrist_yaw_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_wrist_yaw_link"
+        },
+        {
+          "pos": "0.0415 0.003 0",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_rubber_hand"
+        },
+        {
+          "pos": "0.0415 0.003 0",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "contype": "1",
+          "conaffinity": "1",
+          "group": "3",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "left_rubber_hand",
+          "name": "left_rubber_hand_collision"
+        }
+      ]
+    },
+    "right_wrist_yaw_link": {
+      "urdf_count": 2,
+      "mujoco_active_count": 2,
+      "urdf_types": {
+        "mesh": 2
+      },
+      "mujoco_types": {
+        "mesh": 2
+      },
+      "mesh_hash_multiset_match": true,
+      "urdf_geoms": [
+        {
+          "source_link": "right_wrist_yaw_link",
+          "owner_body": "right_wrist_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_wrist_yaw_link.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [],
+          "mesh": {
+            "filename": "right_wrist_yaw_link.STL",
+            "sha256": "bc9dece2d12509707e0057ba2e48df8f3d56db0c79410212963a25e8a50f61a6",
+            "bytes": 341484
+          }
+        },
+        {
+          "source_link": "right_rubber_hand",
+          "owner_body": "right_wrist_yaw_link",
+          "type": "mesh",
+          "parameters": {
+            "filename": "meshes/right_rubber_hand.STL"
+          },
+          "local_origin": {
+            "xyz": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rpy": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_chain": [
+            {
+              "child": "right_rubber_hand",
+              "parent": "right_wrist_yaw_link",
+              "origin": {
+                "xyz": [
+                  0.0415,
+                  -0.003,
+                  0.0
+                ],
+                "rpy": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          "mesh": {
+            "filename": "right_rubber_hand.STL",
+            "sha256": "99533b778bca6246144fa511bb9d4e555e075c641f2a0251e04372869cd99d67",
+            "bytes": 2192684
+          }
+        }
+      ],
+      "mujoco_geoms": [
+        {
+          "geom_id": 71,
+          "type": "mesh",
+          "size_compiled": [
+            0.028089943325169,
+            0.03954302505044013,
+            0.031055563492553968
+          ],
+          "pos_compiled": [
+            0.020642202624980278,
+            -0.0009024964060801943,
+            4.787797910695187e-06
+          ],
+          "quat_wxyz_compiled": [
+            0.7422588772185168,
+            -0.013951373298908042,
+            -0.01378955703115846,
+            0.6698260718203395
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_wrist_yaw_link",
+          "mesh": {
+            "filename": "right_wrist_yaw_link.STL",
+            "sha256": "bc9dece2d12509707e0057ba2e48df8f3d56db0c79410212963a25e8a50f61a6",
+            "bytes": 341484
+          }
+        },
+        {
+          "geom_id": 72,
+          "type": "mesh",
+          "size_compiled": [
+            0.028089943325169,
+            0.03954302505044013,
+            0.031055563492553968
+          ],
+          "pos_compiled": [
+            0.020642202624980278,
+            -0.0009024964060801943,
+            4.787797910695187e-06
+          ],
+          "quat_wxyz_compiled": [
+            0.7422588772185168,
+            -0.013951373298908042,
+            -0.01378955703115846,
+            0.6698260718203395
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_wrist_yaw_link",
+          "mesh": {
+            "filename": "right_wrist_yaw_link.STL",
+            "sha256": "bc9dece2d12509707e0057ba2e48df8f3d56db0c79410212963a25e8a50f61a6",
+            "bytes": 341484
+          }
+        },
+        {
+          "geom_id": 73,
+          "type": "mesh",
+          "size_compiled": [
+            0.02579609804581078,
+            0.06155815653663789,
+            0.07424980305969006
+          ],
+          "pos_compiled": [
+            0.10612782253823516,
+            0.003684169488582977,
+            0.0030997910442408447
+          ],
+          "quat_wxyz_compiled": [
+            0.4344576365789518,
+            0.42501889079015015,
+            0.5798476128678357,
+            0.5425700418759009
+          ],
+          "contype": 0,
+          "conaffinity": 0,
+          "mask_active": false,
+          "mesh_name": "right_rubber_hand",
+          "mesh": {
+            "filename": "right_rubber_hand.STL",
+            "sha256": "99533b778bca6246144fa511bb9d4e555e075c641f2a0251e04372869cd99d67",
+            "bytes": 2192684
+          }
+        },
+        {
+          "geom_id": 74,
+          "type": "mesh",
+          "size_compiled": [
+            0.02579609804581078,
+            0.06155815653663789,
+            0.07424980305969006
+          ],
+          "pos_compiled": [
+            0.10612782253823516,
+            0.003684169488582977,
+            0.0030997910442408447
+          ],
+          "quat_wxyz_compiled": [
+            0.4344576365789518,
+            0.42501889079015015,
+            0.5798476128678357,
+            0.5425700418759009
+          ],
+          "contype": 1,
+          "conaffinity": 1,
+          "mask_active": true,
+          "mesh_name": "right_rubber_hand",
+          "mesh": {
+            "filename": "right_rubber_hand.STL",
+            "sha256": "99533b778bca6246144fa511bb9d4e555e075c641f2a0251e04372869cd99d67",
+            "bytes": 2192684
+          }
+        }
+      ],
+      "mujoco_raw_geoms": [
+        {
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_wrist_yaw_link"
+        },
+        {
+          "type": "mesh",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_wrist_yaw_link"
+        },
+        {
+          "pos": "0.0415 -0.003 0",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "contype": "0",
+          "conaffinity": "0",
+          "group": "1",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_rubber_hand"
+        },
+        {
+          "pos": "0.0415 -0.003 0",
+          "quat": "1 0 0 0",
+          "type": "mesh",
+          "contype": "1",
+          "conaffinity": "1",
+          "group": "3",
+          "density": "0",
+          "rgba": "0.7 0.7 0.7 1",
+          "mesh": "right_rubber_hand",
+          "name": "right_rubber_hand_collision"
+        }
+      ]
+    }
+  },
+  "blockers": [],
+  "warnings": [
+    "Isaac cylinder-to-capsule conversion requires separate recovery configuration.",
+    "Compiled MuJoCo mesh frames include mesh recentring; do not directly compare them against raw URDF origins.",
+    "Mask-active does not prove effective contact.",
+    "Geometry transforms are recorded but not yet numerically matched.",
+    "Mesh byte equality does not prove identical PhysX/MuJoCo cooked collision geometry."
+  ]
+}

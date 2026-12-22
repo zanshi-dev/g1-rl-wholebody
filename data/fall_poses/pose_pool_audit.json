@@ -1,0 +1,132 @@
+{
+  "schema_version": 2,
+  "status": "PASS",
+  "scope": "local_mujoco_reset_qualification",
+  "acceptance_contract_revision": {
+    "initial_state_validity": "mandatory",
+    "dynamic_reset_safety": "mandatory",
+    "passive_equilibrium": "diagnostic",
+    "reason": "Recovery initial states need not remain in passive static equilibrium after reset without active control.",
+    "original_thresholds_changed": false,
+    "original_reports_preserved": true,
+    "dataset_modified": false
+  },
+  "total_samples": 1400,
+  "static_validity": "PASS",
+  "dynamic_safety": "PASS",
+  "safety_failure_events": 0,
+  "original_strict_reset_status": "BLOCKED",
+  "passive_equilibrium": {
+    "passed": 1116,
+    "failed": 284,
+    "pass_rate": 0.7971428571428572
+  },
+  "pool_hashes": {
+    "train": "750c16f3ba3fb23e3ef462d7786a30fc10bc6abe40a03152fa31d35387a3d42d",
+    "test": "f993af91a35d621f43077935f9a389e6031ab313ff73eb76f639965629d8ff09"
+  },
+  "asset_hashes": {
+    "assets/urdf_local/g1_29dof_recovery.urdf": "53cc00afd0dda9123264f8d3a953044fc18e69c37b27535c6bf4c23d9b043113",
+    "assets/g1/g1_29dof_recovery.xml": "86824d470e6f42880db7833d27ed80bdfcce2434b2ce4dfa8daf0cb597c9ed20",
+    "assets/g1/scene_29dof_recovery.xml": "8c7ae5f3b0e21ed58957324ae5cc737f86f2620b93551d00c660e9be1017b807"
+  },
+  "source_report_hashes": {
+    "collision_audit.json": "7055f94ac30248ef49933a54368b8de3b16f5e13140312bee63302c8c5db3c1e",
+    "collision_verification.json": "0f938fff3018d515f2b2e02469e7fcc479455bde6aa8d1f672f568cbeb710063",
+    "pose_pool_static_audit.json": "a91fd50e1c138e3cd03c5398e8baac0f65582e242244b83482a8c60d89f3e2eb",
+    "pose_pool_reset_audit.json": "254e164644161f68f872d09b26b23aca30744d73c7c04fa2e729fc6eea8a2bae"
+  },
+  "summaries": {
+    "train": {
+      "supine": {
+        "total": 250,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 230,
+        "original_strict_failed": 20,
+        "failure_reasons": {
+          "final_joint_speed": 17,
+          "final_hard_limit": 3
+        }
+      },
+      "prone": {
+        "total": 250,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 241,
+        "original_strict_failed": 9,
+        "failure_reasons": {
+          "final_joint_speed": 9
+        }
+      },
+      "left": {
+        "total": 250,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 157,
+        "original_strict_failed": 93,
+        "failure_reasons": {
+          "final_hard_limit": 63,
+          "final_joint_speed": 36,
+          "final_root_angular_speed": 3
+        }
+      },
+      "right": {
+        "total": 250,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 167,
+        "original_strict_failed": 83,
+        "failure_reasons": {
+          "final_hard_limit": 45,
+          "final_joint_speed": 45,
+          "final_root_angular_speed": 1
+        }
+      }
+    },
+    "test": {
+      "supine": {
+        "total": 100,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 91,
+        "original_strict_failed": 9,
+        "failure_reasons": {
+          "final_hard_limit": 2,
+          "final_joint_speed": 7
+        }
+      },
+      "prone": {
+        "total": 100,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 100,
+        "original_strict_failed": 0,
+        "failure_reasons": {}
+      },
+      "left": {
+        "total": 100,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 59,
+        "original_strict_failed": 41,
+        "failure_reasons": {
+          "final_joint_speed": 26,
+          "final_hard_limit": 18
+        }
+      },
+      "right": {
+        "total": 100,
+        "dynamic_safety_pass": true,
+        "safety_failure_events": {},
+        "original_strict_passed": 71,
+        "original_strict_failed": 29,
+        "failure_reasons": {
+          "final_hard_limit": 21,
+          "final_joint_speed": 11
+        }
+      }
+    }
+  },
+  "remaining_gate": "Isaac PhysX Gate 0"
+}

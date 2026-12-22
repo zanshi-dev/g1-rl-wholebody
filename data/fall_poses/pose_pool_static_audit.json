@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "scope": "static_pool_validation",
+  "collector_sha256": "91b42e2c6a2fd6704579dc79a7b1315cb65a98e60839083cee885b9ac818a76f",
+  "train": {
+    "count": 1000,
+    "seed": 42,
+    "sha256": "750c16f3ba3fb23e3ef462d7786a30fc10bc6abe40a03152fa31d35387a3d42d",
+    "quaternion_norm_error": 2.220446049250313e-16,
+    "gravity_reconstruction_error": 2.220446049250313e-15,
+    "minimum_gravity_dot": 0.8817741101600665,
+    "hard_limit_violations": 0,
+    "diversity": {
+      "supine": {
+        "mean_joint_std_rad": 0.10003745318941482,
+        "joints_std_gt_005": 19,
+        "pairwise_joint_rms_median": 0.1573638493384982,
+        "pairwise_joint_rms_min": 0.05517084104578625,
+        "effective_rank": 12.714175255339375
+      },
+      "prone": {
+        "mean_joint_std_rad": 0.1482846858044046,
+        "joints_std_gt_005": 26,
+        "pairwise_joint_rms_median": 0.20194913320250363,
+        "pairwise_joint_rms_min": 0.06848797288718238,
+        "effective_rank": 13.356315878340865
+      },
+      "left": {
+        "mean_joint_std_rad": 0.19321673829402605,
+        "joints_std_gt_005": 26,
+        "pairwise_joint_rms_median": 0.31500050123596296,
+        "pairwise_joint_rms_min": 0.055337276635339244,
+        "effective_rank": 6.458531368457959
+      },
+      "right": {
+        "mean_joint_std_rad": 0.19343110424384236,
+        "joints_std_gt_005": 26,
+        "pairwise_joint_rms_median": 0.3173268134783755,
+        "pairwise_joint_rms_min": 0.06620441465791163,
+        "effective_rank": 6.748556982774756
+      }
+    }
+  },
+  "test": {
+    "count": 400,
+    "seed": 9001,
+    "sha256": "f993af91a35d621f43077935f9a389e6031ab313ff73eb76f639965629d8ff09",
+    "quaternion_norm_error": 2.220446049250313e-16,
+    "gravity_reconstruction_error": 2.220446049250313e-15,
+    "minimum_gravity_dot": 0.8803699898062979,
+    "hard_limit_violations": 0,
+    "diversity": {
+      "supine": {
+        "mean_joint_std_rad": 0.10033702073134444,
+        "joints_std_gt_005": 20,
+        "pairwise_joint_rms_median": 0.16007755674505858,
+        "pairwise_joint_rms_min": 0.05496382680640422,
+        "effective_rank": 11.984904865403932
+      },
+      "prone": {
+        "mean_joint_std_rad": 0.13851395163651795,
+        "joints_std_gt_005": 24,
+        "pairwise_joint_rms_median": 0.18770109261908807,
+        "pairwise_joint_rms_min": 0.0684833828796321,
+        "effective_rank": 11.145327243052495
+      },
+      "left": {
+        "mean_joint_std_rad": 0.18731765502558495,
+        "joints_std_gt_005": 26,
+        "pairwise_joint_rms_median": 0.3095251615606638,
+        "pairwise_joint_rms_min": 0.07025493575093791,
+        "effective_rank": 6.331918018779974
+      },
+      "right": {
+        "mean_joint_std_rad": 0.19759219025876618,
+        "joints_std_gt_005": 25,
+        "pairwise_joint_rms_median": 0.33206140759370484,
+        "pairwise_joint_rms_min": 0.08244804067710117,
+        "effective_rank": 6.322798278208461
+      }
+    }
+  },
+  "duplicate_thresholds": {
+    "joint_max_abs_rad": 0.02,
+    "gravity_l2": 0.02,
+    "pelvis_height_m": 0.005
+  },
+  "duplicate_counts": {
+    "within_train": 0,
+    "within_test": 0,
+    "train_test": 0
+  },
+  "duplicate_pairs": {
+    "within_train": [],
+    "within_test": [],
+    "train_test": []
+  }
+}

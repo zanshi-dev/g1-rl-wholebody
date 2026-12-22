@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "scope": "static_geometry_and_mujoco_contact",
+  "asset_hashes": {
+    "assets/urdf_local/g1_29dof_recovery.urdf": "53cc00afd0dda9123264f8d3a953044fc18e69c37b27535c6bf4c23d9b043113",
+    "assets/g1/g1_29dof_recovery.xml": "86824d470e6f42880db7833d27ed80bdfcce2434b2ce4dfa8daf0cb597c9ed20",
+    "assets/g1/scene_29dof_recovery.xml": "8c7ae5f3b0e21ed58957324ae5cc737f86f2620b93551d00c660e9be1017b807"
+  },
+  "geometry": {
+    "matched_count": 39,
+    "matches": [
+      {
+        "body": "pelvis",
+        "urdf_source": "pelvis_contour_link",
+        "mjcf_source": "pelvis_contour_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_hip_pitch_link",
+        "urdf_source": "left_hip_pitch_link",
+        "mjcf_source": "left_hip_pitch_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_hip_pitch_link",
+        "urdf_source": "right_hip_pitch_link",
+        "mjcf_source": "right_hip_pitch_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_hip_roll_link",
+        "urdf_source": "left_hip_roll_link",
+        "mjcf_source": "left_hip_roll_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_hip_roll_link",
+        "urdf_source": "right_hip_roll_link",
+        "mjcf_source": "right_hip_roll_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_hip_yaw_link",
+        "urdf_source": "left_hip_yaw_link",
+        "mjcf_source": "left_hip_yaw_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_hip_yaw_link",
+        "urdf_source": "right_hip_yaw_link",
+        "mjcf_source": "right_hip_yaw_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "torso_link",
+        "urdf_source": "torso_link",
+        "mjcf_source": "torso_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "torso_link",
+        "urdf_source": "logo_link",
+        "mjcf_source": "logo_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "torso_link",
+        "urdf_source": "head_link",
+        "mjcf_source": "head_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "torso_link",
+        "urdf_source": "waist_support_link",
+        "mjcf_source": "waist_support_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_knee_link",
+        "urdf_source": "left_knee_link",
+        "mjcf_source": "left_knee_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_knee_link",
+        "urdf_source": "right_knee_link",
+        "mjcf_source": "right_knee_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_shoulder_pitch_link",
+        "urdf_source": "left_shoulder_pitch_link",
+        "mjcf_source": "cylinder",
+        "type": "cylinder",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 3.942210276510488e-16
+      },
+      {
+        "body": "right_shoulder_pitch_link",
+        "urdf_source": "right_shoulder_pitch_link",
+        "mjcf_source": "cylinder",
+        "type": "cylinder",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 3.942210276510488e-16
+      },
+      {
+        "body": "left_ankle_pitch_link",
+        "urdf_source": "left_ankle_pitch_link",
+        "mjcf_source": "left_ankle_pitch_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_ankle_pitch_link",
+        "urdf_source": "right_ankle_pitch_link",
+        "mjcf_source": "right_ankle_pitch_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_shoulder_roll_link",
+        "urdf_source": "left_shoulder_roll_link",
+        "mjcf_source": "cylinder",
+        "type": "cylinder",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_shoulder_roll_link",
+        "urdf_source": "right_shoulder_roll_link",
+        "mjcf_source": "cylinder",
+        "type": "cylinder",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_ankle_roll_link",
+        "urdf_source": "left_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_ankle_roll_link",
+        "urdf_source": "left_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_ankle_roll_link",
+        "urdf_source": "left_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_ankle_roll_link",
+        "urdf_source": "left_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_ankle_roll_link",
+        "urdf_source": "right_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_ankle_roll_link",
+        "urdf_source": "right_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_ankle_roll_link",
+        "urdf_source": "right_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_ankle_roll_link",
+        "urdf_source": "right_ankle_roll_link",
+        "mjcf_source": "sphere",
+        "type": "sphere",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_shoulder_yaw_link",
+        "urdf_source": "left_shoulder_yaw_link",
+        "mjcf_source": "left_shoulder_yaw_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_shoulder_yaw_link",
+        "urdf_source": "right_shoulder_yaw_link",
+        "mjcf_source": "right_shoulder_yaw_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_elbow_link",
+        "urdf_source": "left_elbow_link",
+        "mjcf_source": "left_elbow_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_elbow_link",
+        "urdf_source": "right_elbow_link",
+        "mjcf_source": "right_elbow_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_wrist_roll_link",
+        "urdf_source": "left_wrist_roll_link",
+        "mjcf_source": "left_wrist_roll_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_wrist_roll_link",
+        "urdf_source": "right_wrist_roll_link",
+        "mjcf_source": "right_wrist_roll_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_wrist_pitch_link",
+        "urdf_source": "left_wrist_pitch_link",
+        "mjcf_source": "left_wrist_pitch_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_wrist_pitch_link",
+        "urdf_source": "right_wrist_pitch_link",
+        "mjcf_source": "right_wrist_pitch_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_wrist_yaw_link",
+        "urdf_source": "left_wrist_yaw_link",
+        "mjcf_source": "left_wrist_yaw_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "left_wrist_yaw_link",
+        "urdf_source": "left_rubber_hand",
+        "mjcf_source": "left_rubber_hand",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "urdf_source": "right_wrist_yaw_link",
+        "mjcf_source": "right_wrist_yaw_link",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      },
+      {
+        "body": "right_wrist_yaw_link",
+        "urdf_source": "right_rubber_hand",
+        "mjcf_source": "right_rubber_hand",
+        "type": "mesh",
+        "size_error": 0.0,
+        "position_error_m": 0.0,
+        "rotation_matrix_error": 0.0
+      }
+    ],
+    "failures": [],
+    "pass": true
+  },
+  "palm_floor_contact": {
+    "left": {
+      "contact_count": 1,
+      "min_distance_m": -0.0010000000000002437,
+      "normal_forces_n": [
+        4.697030834407801
+      ],
+      "contacts": [
+        {
+          "geom1": 0,
+          "geom2": 59,
+          "name1": "floor",
+          "name2": "left_rubber_hand_collision",
+          "distance_m": -0.0010000000000002437
+        }
+      ],
+      "pass": true
+    },
+    "right": {
+      "contact_count": 1,
+      "min_distance_m": -0.0009999999999999037,
+      "normal_forces_n": [
+        4.6963534395261854
+      ],
+      "contacts": [
+        {
+          "geom1": 0,
+          "geom2": 75,
+          "name1": "floor",
+          "name2": "right_rubber_hand_collision",
+          "distance_m": -0.0009999999999999037
+        }
+      ],
+      "pass": true
+    }
+  },
+  "default_qpos_self_contact": {
+    "original": {
+      "self_contact_count": 0,
+      "palm_contact_count": 0,
+      "deep_palm_contact_count": 0,
+      "palm_contacts": []
+    },
+    "recovery": {
+      "self_contact_count": 0,
+      "palm_contact_count": 0,
+      "deep_palm_contact_count": 0,
+      "palm_contacts": []
+    },
+    "pass": true
+  },
+  "isaac_runtime_verified": false
+}

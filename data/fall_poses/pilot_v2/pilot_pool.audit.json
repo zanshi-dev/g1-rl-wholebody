@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "seed": 2026,
+  "requested_per_posture": 10,
+  "total_accepted": 40,
+  "elapsed_wall_s": 34.11606219500027,
+  "mujoco_version": "3.3.6",
+  "physics_dt": 0.002,
+  "joint_damping": 0.5,
+  "settle_window_s": 0.5,
+  "max_sim_time_s": 8.0,
+  "drop_clearance_m": [
+    0.08,
+    0.2
+  ],
+  "side_drop_clearance_m": [
+    0.02,
+    0.06
+  ],
+  "joint_noise_rad": 0.2,
+  "waist_noise_rad": 0.08,
+  "sampling_strategy": "posture_conditioned_v2",
+  "policy_joint_names": [
+    "left_hip_pitch_joint",
+    "right_hip_pitch_joint",
+    "waist_yaw_joint",
+    "left_hip_roll_joint",
+    "right_hip_roll_joint",
+    "waist_roll_joint",
+    "left_hip_yaw_joint",
+    "right_hip_yaw_joint",
+    "waist_pitch_joint",
+    "left_knee_joint",
+    "right_knee_joint",
+    "left_shoulder_pitch_joint",
+    "right_shoulder_pitch_joint",
+    "left_ankle_pitch_joint",
+    "right_ankle_pitch_joint",
+    "left_shoulder_roll_joint",
+    "right_shoulder_roll_joint",
+    "left_ankle_roll_joint",
+    "right_ankle_roll_joint",
+    "left_shoulder_yaw_joint",
+    "right_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "right_elbow_joint",
+    "left_wrist_roll_joint",
+    "right_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "right_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "posture_names": [
+    "supine",
+    "prone",
+    "left",
+    "right"
+  ],
+  "target_gravity": [
+    [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0
+    ]
+  ],
+  "asset_hashes": {
+    "assets/urdf_local/g1_29dof_recovery.urdf": "53cc00afd0dda9123264f8d3a953044fc18e69c37b27535c6bf4c23d9b043113",
+    "assets/g1/g1_29dof_recovery.xml": "86824d470e6f42880db7833d27ed80bdfcce2434b2ce4dfa8daf0cb597c9ed20",
+    "assets/g1/scene_29dof_recovery.xml": "8c7ae5f3b0e21ed58957324ae5cc737f86f2620b93551d00c660e9be1017b807"
+  },
+  "collector_sha256": "91b42e2c6a2fd6704579dc79a7b1315cb65a98e60839083cee885b9ac818a76f",
+  "joint_lower": [
+    -2.5307,
+    -2.5307,
+    -2.618,
+    -0.5236,
+    -2.9671,
+    -0.52,
+    -2.7576,
+    -2.7576,
+    -0.52,
+    -0.087267,
+    -0.087267,
+    -3.0892,
+    -3.0892,
+    -0.87267,
+    -0.87267,
+    -1.5882,
+    -2.2515,
+    -0.2618,
+    -0.2618,
+    -2.618,
+    -2.618,
+    -1.0472,
+    -1.0472,
+    -1.97222,
+    -1.97222,
+    -1.614429558,
+    -1.614429558,
+    -1.614429558,
+    -1.614429558
+  ],
+  "joint_upper": [
+    2.8798,
+    2.8798,
+    2.618,
+    2.9671,
+    0.5236,
+    0.52,
+    2.7576,
+    2.7576,
+    0.52,
+    2.8798,
+    2.8798,
+    2.6704,
+    2.6704,
+    0.5236,
+    0.5236,
+    2.2515,
+    1.5882,
+    0.2618,
+    0.2618,
+    2.618,
+    2.618,
+    2.0944,
+    2.0944,
+    1.97222,
+    1.97222,
+    1.614429558,
+    1.614429558,
+    1.614429558,
+    1.614429558
+  ],
+  "summaries": {
+    "supine": {
+      "accepted": 10,
+      "attempts": 12,
+      "acceptance_rate": 0.8333333333333334,
+      "rejected": {
+        "initial_penetration": 1,
+        "hard_limit": 1
+      },
+      "hard_limit_joints": {
+        "left_ankle_roll_joint": 1
+      },
+      "hard_limit_error_rad": {
+        "min": 0.00010210272371041773,
+        "median": 0.00010210272371041773,
+        "max": 0.00010210272371041773
+      },
+      "wrong_final_postures": {},
+      "wrong_gravity_dot_mean": null,
+      "settle_time_s": {
+        "min": 1.682,
+        "mean": 2.947,
+        "max": 5.166
+      },
+      "gravity_dot": {
+        "min": 0.9952184966722089,
+        "mean": 0.9974056007561731,
+        "max": 0.9997943797373914
+      },
+      "penetration_m": {
+        "min": 0.0002815127899780806,
+        "mean": 0.00028686314196579507,
+        "max": 0.0002978324360120785
+      },
+      "root_lin_speed": {
+        "min": 0.00020859124467673248,
+        "mean": 0.0003412698808774799,
+        "max": 0.00048300677906370153
+      },
+      "root_ang_speed": {
+        "min": 0.003206772925226682,
+        "mean": 0.00484745499599939,
+        "max": 0.007806026520389765
+      },
+      "max_joint_speed": {
+        "min": 0.005988353092430906,
+        "mean": 0.010780488817741412,
+        "max": 0.02731798785454574
+      },
+      "pelvis_z_m": {
+        "min": 0.059437065352383064,
+        "mean": 0.06353295670155969,
+        "max": 0.06607357818439928
+      },
+      "support_bodies": {
+        "left_ankle_roll_link": 10,
+        "left_elbow_link": 10,
+        "left_hip_yaw_link": 10,
+        "left_knee_link": 10,
+        "left_wrist_yaw_link": 10,
+        "pelvis": 10,
+        "right_ankle_roll_link": 10,
+        "right_elbow_link": 10,
+        "right_hip_yaw_link": 10,
+        "right_knee_link": 10,
+        "right_wrist_yaw_link": 10,
+        "torso_link": 10
+      }
+    },
+    "prone": {
+      "accepted": 10,
+      "attempts": 13,
+      "acceptance_rate": 0.7692307692307693,
+      "rejected": {
+        "initial_penetration": 3
+      },
+      "hard_limit_joints": {},
+      "hard_limit_error_rad": null,
+      "wrong_final_postures": {},
+      "wrong_gravity_dot_mean": null,
+      "settle_time_s": {
+        "min": 1.1400000000000001,
+        "mean": 1.4689999999999999,
+        "max": 1.694
+      },
+      "gravity_dot": {
+        "min": 0.9720632069593395,
+        "mean": 0.9900636608356997,
+        "max": 0.9999874719978972
+      },
+      "penetration_m": {
+        "min": 0.0002924908903206803,
+        "mean": 0.0003898487953344648,
+        "max": 0.00042361532354262543
+      },
+      "root_lin_speed": {
+        "min": 8.801795929616196e-05,
+        "mean": 0.0008417652425787637,
+        "max": 0.001521873519743753
+      },
+      "root_ang_speed": {
+        "min": 0.0007467058256570612,
+        "mean": 0.010887463313975027,
+        "max": 0.02283227798050091
+      },
+      "max_joint_speed": {
+        "min": 0.01012821740176562,
+        "mean": 0.0397560184454526,
+        "max": 0.06661818531255219
+      },
+      "pelvis_z_m": {
+        "min": 0.07495545367943023,
+        "mean": 0.08610980805268045,
+        "max": 0.09140047917301071
+      },
+      "support_bodies": {
+        "left_ankle_roll_link": 10,
+        "left_hip_roll_link": 5,
+        "left_hip_yaw_link": 10,
+        "left_shoulder_yaw_link": 10,
+        "left_wrist_pitch_link": 10,
+        "left_wrist_yaw_link": 8,
+        "right_ankle_roll_link": 10,
+        "right_hip_yaw_link": 10,
+        "right_shoulder_yaw_link": 10,
+        "right_wrist_pitch_link": 10,
+        "right_wrist_yaw_link": 9,
+        "torso_link": 10,
+        "right_hip_roll_link": 4
+      }
+    },
+    "left": {
+      "accepted": 10,
+      "attempts": 80,
+      "acceptance_rate": 0.125,
+      "rejected": {
+        "hard_limit": 46,
+        "settle_timeout": 12,
+        "wrong_posture": 12
+      },
+      "hard_limit_joints": {
+        "right_hip_roll_joint": 34,
+        "waist_roll_joint": 4,
+        "right_ankle_roll_joint": 8,
+        "left_ankle_roll_joint": 6,
+        "right_elbow_joint": 1
+      },
+      "hard_limit_error_rad": {
+        "min": 0.00027080601280426997,
+        "median": 0.0007648202095599521,
+        "max": 0.0012877081505859866
+      },
+      "wrong_final_postures": {
+        "prone": 3,
+        "oblique_or_other": 9
+      },
+      "wrong_gravity_dot_mean": 0.5492057193113212,
+      "settle_time_s": {
+        "min": 2.5260000000000002,
+        "mean": 5.234,
+        "max": 7.8260000000000005
+      },
+      "gravity_dot": {
+        "min": 0.9220785984800122,
+        "mean": 0.9783099293750057,
+        "max": 0.999659610638194
+      },
+      "penetration_m": {
+        "min": 0.0007445802512262498,
+        "mean": 0.0009422381826688396,
+        "max": 0.001210020510272634
+      },
+      "root_lin_speed": {
+        "min": 0.00013622642016665592,
+        "mean": 0.0016097625509373236,
+        "max": 0.0034102369030502406
+      },
+      "root_ang_speed": {
+        "min": 0.004017436465552231,
+        "mean": 0.017226792173340846,
+        "max": 0.06634256261373485
+      },
+      "max_joint_speed": {
+        "min": 0.013557279392417831,
+        "mean": 0.07006888517513561,
+        "max": 0.09241025552175627
+      },
+      "pelvis_z_m": {
+        "min": 0.1641477843086091,
+        "mean": 0.17561317187920908,
+        "max": 0.2009155904984832
+      },
+      "support_bodies": {
+        "left_ankle_roll_link": 8,
+        "left_elbow_link": 10,
+        "left_hip_roll_link": 9,
+        "left_knee_link": 10,
+        "left_shoulder_yaw_link": 10,
+        "left_wrist_yaw_link": 9,
+        "right_wrist_yaw_link": 8,
+        "right_ankle_roll_link": 4,
+        "right_hip_yaw_link": 1,
+        "left_hip_pitch_link": 7,
+        "right_wrist_pitch_link": 2,
+        "right_knee_link": 1
+      }
+    },
+    "right": {
+      "accepted": 10,
+      "attempts": 56,
+      "acceptance_rate": 0.17857142857142858,
+      "rejected": {
+        "hard_limit": 36,
+        "settle_timeout": 7,
+        "wrong_posture": 3
+      },
+      "hard_limit_joints": {
+        "left_hip_roll_joint": 21,
+        "left_ankle_roll_joint": 9,
+        "right_ankle_roll_joint": 9,
+        "waist_pitch_joint": 2,
+        "left_elbow_joint": 1,
+        "waist_roll_joint": 3
+      },
+      "hard_limit_error_rad": {
+        "min": 0.00028555814611441743,
+        "median": 0.0007251972729978018,
+        "max": 0.0013329127975367783
+      },
+      "wrong_final_postures": {
+        "oblique_or_other": 3
+      },
+      "wrong_gravity_dot_mean": 0.7850813346366233,
+      "settle_time_s": {
+        "min": 2.726,
+        "mean": 5.0768,
+        "max": 7.688
+      },
+      "gravity_dot": {
+        "min": 0.9243760406187858,
+        "mean": 0.9646701443546138,
+        "max": 0.9960438039631705
+      },
+      "penetration_m": {
+        "min": 0.00056734348115689,
+        "mean": 0.000901986406648723,
+        "max": 0.0012482381372994442
+      },
+      "root_lin_speed": {
+        "min": 0.00032030041759851803,
+        "mean": 0.0016446679113690313,
+        "max": 0.004231619176248045
+      },
+      "root_ang_speed": {
+        "min": 0.0030483076513215415,
+        "mean": 0.017371620265791553,
+        "max": 0.050946276671070205
+      },
+      "max_joint_speed": {
+        "min": 0.014808890484550155,
+        "mean": 0.06029013582385532,
+        "max": 0.08952232480562082
+      },
+      "pelvis_z_m": {
+        "min": 0.16287979984958506,
+        "mean": 0.18131798060183413,
+        "max": 0.2000025838075077
+      },
+      "support_bodies": {
+        "left_ankle_roll_link": 6,
+        "left_wrist_yaw_link": 7,
+        "right_ankle_roll_link": 7,
+        "right_elbow_link": 10,
+        "right_hip_pitch_link": 6,
+        "right_hip_roll_link": 10,
+        "right_knee_link": 10,
+        "right_shoulder_yaw_link": 9,
+        "right_wrist_yaw_link": 10,
+        "left_wrist_pitch_link": 4,
+        "left_hip_yaw_link": 2,
+        "left_knee_link": 2,
+        "torso_link": 1
+      }
+    }
+  },
+  "pool_sha256": "653e4aa3141ac511598aa6f71136a218793b25825ebd82567b7e4980815766f0"
+}
