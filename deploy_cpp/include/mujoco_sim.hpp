@@ -61,6 +61,8 @@ class MujocoSim {
  public:
   MujocoSim(DeployConfig config, const std::string& model, const std::string& policy,
             StandupMode standup_mode, std::size_t debug_ticks = 0, StressOptions stress = {});
+  // Scene and named joint bindings for the external multi-policy controller.
+  MujocoSim(DeployConfig config, const std::string& model);
   void reset();
   void requestWalk();
   void emergencyStop(const std::string& reason);
@@ -112,7 +114,7 @@ class MujocoSim {
   double tiltAngle() const;
 
   DeployConfig config_;
-  OnnxPolicy policy_;
+  std::unique_ptr<OnnxPolicy> policy_;
   ObsBuffer observations_;
   StandupMode standup_mode_;
   std::size_t debug_ticks_;

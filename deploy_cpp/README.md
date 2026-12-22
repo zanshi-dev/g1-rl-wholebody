@@ -204,3 +204,55 @@ python3 scripts/eval_matrix.py --suite v2 --quick \
 测试模型与 YAML 只写入临时目录，结束后自动清理。
 
 物理初值对齐后的三组 Day 1 原始日志保存在 `build/validation/standup_alignment/`。
+
+## Phase 1C-1 多策略闭环
+
+`g1_wbc_sim` 复用上述 MuJoCo 和 ONNX Runtime 基座，另需 OpenSSL Crypto
+开发库（Debian/Ubuntu 的 `libssl-dev`）校验动作文件。准备各自的 ONNX 和
+部署 YAML。运动配置可使用 `motion_track_term_major_v1`，包含 8 项单帧观测、
+Policy 序动作字段、SDK 序 PD 增益与电机参数。也可沿用 Python 评估的 BaselineV2
+电机模板，此时使用训练的 273D 观测和缩放。顶层 `action_clip` 限定归一化
+动作，运动策略默认值为 10。动作块内的 `clip` 限定处理后的关节目标。
+
+```bash
+motion_run=logs/motion_tracking/phase1b_gate1_adaptive_500
+baseline=policies/v2_baseline_v2_seed42
+motion_bin=/tmp/g1_phase1b_bin
+python scripts/export_motion_bin.py \
+  --manifest motion/processed/phase1b_suite/motion_manifest.json --out "$motion_bin"
+python scripts/verify_cpp_motion_parity.py \
+  --policy "$motion_run/exported/policy.onnx" --config "$motion_run/params/deploy.yaml"
+
+deploy_cpp/build/g1_wbc_sim \
+  --model assets/g1/scene_29dof.xml \
+  --loco-policy "$baseline/exported/policy.onnx" --loco-config "$baseline/params/deploy.yaml" \
+  --motion-policy "$motion_run/exported/policy.onnx" --motion-config "$motion_run/params/deploy.yaml" \
+  --motion "squat_stand=$motion_bin/squat_stand.g1m" \
+  --headless --duration 10 --blend-steps 120 \
+  --cmd-script '0:0.25,0,0;1.5:0,0,0;2.5:motion=squat_stand;8.6:0.25,0,0' \
+  --json-out /tmp/g1_squat_blend120.json
+```
+
+`--motion ID=FILE` 可重复指定，启动时预加载。脚本时间须对齐 20 ms，事件
+包括三轴速度、`motion=ID`、`loco` 和 `estop`。到达末帧时自动切回
+`LOCO_V2`。混合结束且连续 10 个控制步满足平面速度 < 0.18 m/s、偏航角速度
+绝对值 < 0.25 rad/s 后，才执行后续速度指令。非激活槽位每控制步从已应用的
+目标角反算动作并更新历史。
+
+默认混合持续 120 个物理步。用 `--blend-steps 0` 做硬切换对照。JSON 在每次切换
+前后 0.5 s 内统计关节力矩变化率 RMS 的峰值、峰值力矩利用率、触顶比例和热同步
+动作裁剪率。若提前急停，窗口仅使用已执行的物理步。用 `--record OUT.mp4`
+替换 `--headless`，可录制 1280×720 @ 50 fps 并显示策略、混合进度和 sim_time。
+推理超过 `--inference-timeout-ms`（默认 20 ms）、倾倒或动作超时会触发锁存急停。
+
+`--phase-match-window K` 可在前 `K+1` 帧内用编码器位置和速度匹配起始相位，
+默认 `0` 从首帧切入。`--entry-gate` 启用关节误差门控，`--entry-max-joint-err`
+默认 `1.0 rad`。JSON 中的 `entry_diagnostics` 记录选中帧、关节位置和速度误差，
+以及拒切原因。`post_return_metrics` 以 500 Hz 统计自动回切后有效行走指令期间的
+时长、机身前向速度均值和指令追踪 RMSE。没有有效采样时，时长为 0，速度和 RMSE 为 `null`。
+
+G1M v1 使用小端编码。16 字节头依次包含 `G1M\0` 和三个 uint32
+（版本、帧数、帧率）。后接四段连续 float32 数组
+`joint_pos[T,29]`、`joint_vel[T,29]`、`anchor_quat_wxyz[T,4]`
+及 `anchor_pos_w[T,3]`，关节使用 `POLICY_JOINT_NAMES`。末尾 32 字节是
+头及数组的 SHA-256 原始摘要。

@@ -152,6 +152,12 @@ DeployConfig DeployConfig::load(
   const auto action = root["actions"]["JointPositionAction"];
   c.action_scale = joints(action["scale"], "actions.JointPositionAction.scale", true);
   c.action_offset = joints(action["offset"], "actions.JointPositionAction.offset", true);
+  if (root["action_clip"]) {
+    c.raw_action_clip = finiteNumber(root["action_clip"], "action_clip");
+    if (*c.raw_action_clip <= 0.0) throw std::runtime_error("action_clip must be positive");
+  } else if (motion) {
+    c.raw_action_clip = 10.0;
+  }
   const auto action_bounds = action["clip"];
   auto limits = std::vector<ClipRange>(kJoints, {-inf, inf});
   if (action_bounds.IsMap()) {
@@ -272,6 +278,31 @@ DeployConfig DeployConfig::load(
     throw std::runtime_error(
         "motion_track requires 50 Hz control");
   return c;
+}
+
+DeployConfig DeployConfig::loadMotion(const std::string& path) {
+  auto config = load(path, true);
+  if (config.policy_type == "motion_track") return config;
+
+  // The Python evaluator also accepts the BaselineV2 YAML as a motor template.
+  // Its locomotion observations are replaced by the tracking actor's training scales.
+  config.policy_type = "motion_track";
+  config.obs_schema = "motion_track_term_major_v1";
+  config.raw_action_clip = config.raw_action_clip.value_or(10.0);
+  config.observations.clear();
+  const auto add = [&](const char* name, std::size_t dim, double scale = 1.0) {
+    config.observations.push_back({name, std::vector<double>(dim, scale),
+                                   std::vector<ClipRange>(dim, {-inf, inf}), 1});
+  };
+  add("base_ang_vel", 3, 0.2f);
+  add("projected_gravity", 3);
+  add("joint_pos_rel", 29);
+  add("joint_vel_rel", 29, 0.05f);
+  add("last_action", 29);
+  add("q_ref_preview", 87);
+  add("qdot_ref_preview", 87, 0.05f);
+  add("anchor_orientation_6d", 6);
+  return config;
 }
 
 std::size_t DeployConfig::observationSize() const {

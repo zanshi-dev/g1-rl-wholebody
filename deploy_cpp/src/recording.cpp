@@ -1,4 +1,5 @@
 #include "mujoco_sim.hpp"
+#include "recording.hpp"
 
 #include <GLFW/glfw3.h>
 
@@ -156,7 +157,7 @@ class OffscreenRenderer {
     camera_.lookat[2] = pelvis[2] - .25;
   }
 
-  const std::vector<unsigned char>& render(MujocoSim& sim, bool push) {
+  const std::vector<unsigned char>& render(MujocoSim& sim, const RecordingFrame& frame) {
     const auto* pelvis = sim.data()->xpos + 3 * sim.pelvisBodyId();
     const std::array<double, 3> target = {pelvis[0] + .24, pelvis[1], pelvis[2] - .25};
     // 固定视角和每帧滤波系数，跟踪相机只依赖仿真序列。
@@ -166,15 +167,8 @@ class OffscreenRenderer {
     mjr_setBuffer(mjFB_OFFSCREEN, &context_);
     if (context_.currentBuffer != mjFB_OFFSCREEN) throw std::runtime_error("MuJoCo offscreen buffer unavailable");
     mjr_render(viewport_, &scene_, &context_);
-    const auto& cmd = sim.command();
-    const auto velocity = sim.bodyLinearVelocity();
-    char hud[256];
-    std::snprintf(hud, sizeof(hud), "%s   |   sim_time %.2f s\nCmd (vx, vy, wz)  %+.2f  %+.2f  %+.2f\n"
-                  "Vel (vx, vy, wz)  %+.2f  %+.2f  %+.2f",
-                  stateName(sim.state()), sim.data()->time, cmd[0], cmd[1], cmd[2],
-                  velocity.x(), velocity.y(), sim.bodyAngularVelocity().z());
-    mjr_overlay(mjFONT_SHADOW, mjGRID_TOPLEFT, viewport_, hud, nullptr, &context_);
-    if (push) {
+    mjr_overlay(mjFONT_SHADOW, mjGRID_TOPLEFT, viewport_, frame.hud.c_str(), nullptr, &context_);
+    if (frame.push) {
       const mjrRect push_view{0, 0, kWidth, kHeight - 62};
       mjr_rectangle({kWidth - 235, push_view.height - 49, 230, 44}, .76f, .20f, .09f, 1.f);
       mjr_overlay(mjFONT_BIG, mjGRID_TOPRIGHT, push_view, "PUSH ACTIVE", nullptr, &context_);
@@ -196,17 +190,27 @@ class OffscreenRenderer {
 };
 }  // namespace
 
+void recordOffscreen(MujocoSim& sim, const std::string& output, int frames,
+                     const std::function<std::optional<RecordingFrame>(int)>& advance) {
+  OffscreenRenderer renderer;
+  renderer.initialize(sim);
+  Encoder encoder;
+  encoder.open(output);
+  for (int i = 0; i < frames; ++i) {
+    const auto frame = advance(i);
+    if (!frame) break;
+    encoder.write(renderer.render(sim, *frame));
+  }
+  encoder.finish();
+}
+
 int MujocoSim::runRecording(double duration, const std::string& output, const std::string& command_script) {
   const int frame_count = frameIndex(duration);
   if (frame_count == 0 || config_.decimation != kStepsPerFrame)
     throw std::invalid_argument("recording needs at least one frame and a 50 Hz policy");
   const auto events = parseScript(command_script, frame_count);
-  OffscreenRenderer renderer;
-  renderer.initialize(*this);
-  Encoder encoder;
-  encoder.open(output);
   std::size_t next = 0;
-  for (int frame = 0; frame < frame_count; ++frame) {
+  recordOffscreen(*this, output, frame_count, [&](int frame) {
     if (next < events.size() && events[next].frame == frame) {
       const auto& event = events[next++];
       if (event.command) setCommand(*event.command);
@@ -219,9 +223,14 @@ int MujocoSim::runRecording(double duration, const std::string& output, const st
       const auto* force = data_->xfrc_applied + 6 * pelvis_body_id_;
       push |= state_ == State::RL_WALK && (force[0] != 0 || force[1] != 0 || force[2] != 0);
     }
-    encoder.write(renderer.render(*this, push));
-  }
-  encoder.finish();
+    const auto velocity = bodyLinearVelocity();
+    char hud[256];
+    std::snprintf(hud, sizeof(hud), "%s   |   sim_time %.2f s\nCmd (vx, vy, wz)  %+.2f  %+.2f  %+.2f\n"
+                  "Vel (vx, vy, wz)  %+.2f  %+.2f  %+.2f",
+                  stateName(state_), data_->time, command_[0], command_[1], command_[2],
+                  velocity.x(), velocity.y(), bodyAngularVelocity().z());
+    return RecordingFrame{hud, push};
+  });
   printReport(termination_reason_.empty() ? "duration_reached" : termination_reason_);
   std::cout << "Recorded " << frame_count << " frames, 1280x720 @ 50 fps: " << output << '\n';
   return state_ == State::E_STOP && termination_reason_ != "scripted_e_stop" ? 2 : 0;

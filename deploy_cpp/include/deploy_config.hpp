@@ -35,6 +35,7 @@ struct DeployConfig {
   JointArray stiffness{}, damping{}, default_joint_pos{}, action_scale{}, action_offset{};
   std::optional<JointArray> velocity_limit, saturation_effort;  // SDK 序，两项齐全才启用包络
   std::array<ClipRange, kJoints> action_clip{};
+  std::optional<double> raw_action_clip;
   std::array<ClipRange, 3> command_ranges{};
   std::vector<ObservationTerm> observations;  // 保留 YAML 中的 term 顺序
 
@@ -45,6 +46,7 @@ struct DeployConfig {
   static DeployConfig load(
       const std::string& path,
       bool allow_motion = false);
+  static DeployConfig loadMotion(const std::string& path);
   std::size_t observationSize() const;
 };
 

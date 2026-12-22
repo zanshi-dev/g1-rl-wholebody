@@ -2,6 +2,8 @@
 
 #include "policy_blender.hpp"
 
+#include <limits>
+
 namespace g1::wholebody {
 
 struct ActionCodec {
@@ -43,14 +45,14 @@ inline ActionSyncResult reconstruct_last_action(
         if (!std::isfinite(target) ||
             !std::isfinite(offset) ||
             !std::isfinite(scale) ||
-            !std::isfinite(lo) ||
-            !std::isfinite(hi)) {
+            std::isnan(lo) || std::isnan(hi)) {
             throw std::invalid_argument(
                 "Non-finite action synchronization input"
             );
         }
 
-        if (scale <= 1e-12 || lo > hi) {
+        if (scale <= 1e-12 || lo > hi || lo == std::numeric_limits<double>::infinity() ||
+            hi == -std::numeric_limits<double>::infinity()) {
             throw std::invalid_argument(
                 "Invalid action codec"
             );

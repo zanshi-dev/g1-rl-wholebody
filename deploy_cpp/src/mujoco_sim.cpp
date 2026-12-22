@@ -1,4 +1,5 @@
 #include "mujoco_sim.hpp"
+#include "dc_motor.hpp"
 
 #include <GLFW/glfw3.h>
 
@@ -180,7 +181,8 @@ const char* stateName(State state) {
 
 MujocoSim::MujocoSim(DeployConfig config, const std::string& model, const std::string& policy,
                      StandupMode standup_mode, std::size_t debug_ticks, StressOptions stress)
-    : config_(std::move(config)), policy_(policy), observations_(config_.observations),
+    : config_(std::move(config)), policy_(policy.empty() ? nullptr : std::make_unique<OnnxPolicy>(policy)),
+      observations_(config_.observations),
       standup_mode_(standup_mode), debug_ticks_(debug_ticks), stress_(std::move(stress)) {
   char error[2048]{};
   model_.reset(mj_loadXML(model.c_str(), nullptr, error, sizeof(error)));
@@ -193,16 +195,21 @@ MujocoSim::MujocoSim(DeployConfig config, const std::string& model, const std::s
   configureStress();
   std::cout << "MuJoCo " << mj_versionString() << ", ONNX Runtime " << Ort::GetVersionString() << '\n'
             << "Model timestep=" << xml_timestep << " s; forced physics_dt=" << kPhysicsDt
-            << " s; step_dt=" << config_.step_dt << " s; decimation=" << config_.decimation << '\n'
-            << "Actor: obs [1,480] -> actions [1,29]; term-major histories (oldest -> newest)\n";
-  for (const auto& term : config_.observations)
-    std::cout << "  " << term.name << ": " << term.dimension() << " x " << term.history_length << '\n';
+            << " s; step_dt=" << config_.step_dt << " s; decimation=" << config_.decimation << '\n';
+  if (policy_) {
+    std::cout << "Actor: obs [1,480] -> actions [1,29]; term-major histories (oldest -> newest)\n";
+    for (const auto& term : config_.observations)
+      std::cout << "  " << term.name << ": " << term.dimension() << " x " << term.history_length << '\n';
+  }
   std::cout << "Pelvis body=" << pelvis_body_id_ << ", freejoint="
             << mj_id2name(model_.get(), mjOBJ_JOINT, free_joint_id_) << ", qpos_adr=" << free_qpos_adr_
             << ", dof_adr=" << free_dof_adr_ << '\n'
             << "Standup mode: " << (standup_mode_ == StandupMode::Direct ? "direct" : "harness") << '\n';
   reset();
 }
+
+MujocoSim::MujocoSim(DeployConfig config, const std::string& model)
+    : MujocoSim(std::move(config), model, "", StandupMode::Direct) {}
 
 void MujocoSim::configureStress() {
   auto* m = model_.get();
@@ -404,8 +411,10 @@ void MujocoSim::enterWalk() {
   rl_tick_ = 0;
   walk_start_time_ = data_->time;
   state_ = State::RL_WALK;
-  std::cout << "State -> RL_WALK at t=" << data_->time << " s; pelvis_z="
-            << data_->xpos[3 * pelvis_body_id_ + 2] << " m; tilt=" << tiltAngle() << " rad\n";
+  if (policy_) {
+    std::cout << "State -> RL_WALK at t=" << data_->time << " s; pelvis_z="
+              << data_->xpos[3 * pelvis_body_id_ + 2] << " m; tilt=" << tiltAngle() << " rad\n";
+  }
 }
 
 void MujocoSim::emergencyStop(const std::string& reason) {
@@ -534,17 +543,12 @@ void MujocoSim::applyPd() {
     const double raw_tau = (stopped ? 0.0 :
         (stress_.kp_scale * config_.stiffness[s]) * (desired_position_[p] - data_->qpos[b.qpos_adr])) -
         ((stopped ? 1.0 : stress_.kd_scale) * config_.damping[s]) * qdot;
-    double low = -b.torque_limit, high = b.torque_limit;
-    if (motor_envelope) {
-      // 四象限包络限制同向驱动力矩；反向制动力矩仍受 XML 力矩上限约束。
-      const double speed = qdot / (*config_.velocity_limit)[s];
-      const double sat = (*config_.saturation_effort)[s];
-      high = std::clamp(sat * (1.0 - speed), 0.0, b.torque_limit);
-      low = std::clamp(sat * (-1.0 - speed), -b.torque_limit, 0.0);
-    }
-    const double torque = std::clamp(raw_tau, low, high);
+    const auto motor = clipMotorTorque(raw_tau, qdot, b.torque_limit,
+        motor_envelope ? (*config_.saturation_effort)[s] : 0.0,
+        motor_envelope ? (*config_.velocity_limit)[s] : 0.0);
+    const double torque = motor.applied;
     data_->ctrl[b.act_id] = torque;
-    const bool at_limit = (raw_tau > 0.0 && raw_tau >= high) || (raw_tau < 0.0 && raw_tau <= low);
+    const bool at_limit = motor.saturated;
     if (at_limit) ++saturated;
     if (walking) {
       // 用实际写入的力矩和同一物理步的关节速度计算功率，正负机械功均计入。
@@ -749,6 +753,7 @@ void MujocoSim::sampleFeet() {
 }
 
 void MujocoSim::step(bool headless) {
+  if (!policy_) throw std::logic_error("scene is controlled by an external policy runtime");
   if (!finiteState()) {
     emergencyStop("non_finite_state");
     throw std::runtime_error("MuJoCo state contains NaN/Inf");
@@ -767,12 +772,12 @@ void MujocoSim::step(bool headless) {
   if (inference_tick) {
     try {
       const auto obs = observations_.push(rawObservationTerms());
-      last_action_ = policy_.infer(obs);
+      last_action_ = policy_->infer(obs);
       // 只延迟执行器目标；Actor 的 last_action 仍是上一步的原始策略输出。
       for (std::size_t p = 0; p < kJoints; ++p)
         policy_target_[p] = config_.action_clip[p].apply(
             static_cast<double>(last_action_[p]) * config_.action_scale[p] + config_.action_offset[p]);
-      evaluation_.inference_us.push_back(policy_.lastInferenceUs());
+      evaluation_.inference_us.push_back(policy_->lastInferenceUs());
     } catch (...) {
       emergencyStop("policy_error");
       throw;

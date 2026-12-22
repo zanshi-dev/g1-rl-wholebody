@@ -47,6 +47,9 @@ inline void validate_command(const PositionCommand& cmd) {
 
 class PolicyBlender {
 public:
+    explicit PolicyBlender(int steps = kBlendSteps) : steps_(steps), step_(steps) {
+        if (steps < 0) throw std::invalid_argument("negative blend length");
+    }
     void begin() {
         if (active()) {
             throw std::logic_error(
@@ -58,7 +61,7 @@ public:
     }
 
     bool active() const {
-        return step_ < kBlendSteps;
+        return step_ < steps_;
     }
 
     int elapsed_steps() const {
@@ -70,16 +73,12 @@ public:
     }
 
     double weight() const {
-        if (step_ == 0) {
-            return 0.0;
-        }
-
-        if (step_ >= kBlendSteps) {
+        if (step_ >= steps_) {
             return 1.0;
         }
 
         const double u =
-            static_cast<double>(step_) / kBlendSteps;
+            static_cast<double>(step_) / steps_;
 
         return 0.5 * (1.0 - std::cos(kPi * u));
     }
@@ -124,13 +123,13 @@ public:
 
     // Advance exactly once per completed physics step.
     void advance() {
-        if (step_ < kBlendSteps) {
+        if (step_ < steps_) {
             ++step_;
         }
     }
 
 private:
-    int step_ = kBlendSteps;
+    int steps_, step_;
 };
 
 }  // namespace g1::wholebody
