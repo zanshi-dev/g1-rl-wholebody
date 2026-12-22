@@ -2,6 +2,8 @@
 """Compare the C++ motion slot with the Python MuJoCo actor on frozen clips."""
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -19,6 +21,10 @@ from scripts.export_motion_bin import export_clip
 from g1_wholebody.evaluation import DeploymentConfig, OnnxActor, build_observation
 from g1_wholebody.motion_reference import load_motion_clips
 from g1_wholebody.observations import heading_alignment, quat_mul, yaw_quat
+
+
+OBS_TOLERANCE = 1e-6
+ACTION_TOLERANCE = 1e-5
 
 
 def cases(engine, motion, config, actor):
@@ -54,16 +60,25 @@ def main(argv=None):
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--cpp", type=Path, default=ROOT / "deploy_cpp/build/g1_motion_parity")
     parser.add_argument("--manifest", type=Path, default=ROOT / "motion/processed/phase1b_suite/motion_manifest.json")
+    parser.add_argument("--g1m-dir", type=Path, help="verify every manifest clip against its existing .g1m file")
+    parser.add_argument("--json-out", type=Path)
     args = parser.parse_args(argv)
     config = DeploymentConfig.load(args.config)
     actor = OnnxActor(args.policy)
     clips = load_motion_clips(args.manifest)
     engine = MujocoMotion(config)
+    names = clips if args.g1m_dir else ("squat_stand", "walk_natural")
+    results = {}
     with TemporaryDirectory(prefix="g1-motion-parity-") as temporary:
-        for name in ("squat_stand", "walk_natural"):
+        for name in names:
             motion = clips[name]
             binary = Path(temporary) / f"{name}.g1m"
             export_clip(motion, binary)
+            if args.g1m_dir:
+                frozen = args.g1m_dir / binary.name
+                if frozen.read_bytes() != binary.read_bytes():
+                    raise ValueError(f"{frozen} does not match the manifest clip")
+                binary = frozen
             samples, observations, actions = zip(*cases(engine, motion, config, actor))
             result = subprocess.run(
                 [str(args.cpp), str(args.policy), str(args.config), str(binary)],
@@ -76,11 +91,41 @@ def main(argv=None):
                 raise ValueError(f"{name}: incorrect number of C++ responses")
             cpp_obs = np.stack([np.fromstring(row, sep=" ") for row in lines[::2]])
             cpp_act = np.stack([np.fromstring(row, sep=" ") for row in lines[1::2]])
-            obs_error = np.max(np.abs(cpp_obs - observations))
-            act_error = np.max(np.abs(cpp_act - actions))
+            if cpp_obs.shape != np.shape(observations) or cpp_act.shape != np.shape(actions):
+                raise ValueError(f"{name}: unexpected C++ observation or action dimensions")
+            obs_errors = np.max(np.abs(cpp_obs - observations), axis=1)
+            act_errors = np.max(np.abs(cpp_act - actions), axis=1)
+            obs_error = float(obs_errors.max())
+            act_error = float(act_errors.max())
             print(f"{name}: obs max={obs_error:.8g}, action max={act_error:.8g}")
-            if not (obs_error < 1e-6 and act_error < 1e-5):
+            if not (obs_error < OBS_TOLERANCE and act_error < ACTION_TOLERANCE):
                 raise AssertionError(f"{name}: C++/Python parity failed")
+            results[name] = {
+                "g1m_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+                "observation_max_abs_error": obs_error,
+                "action_max_abs_error": act_error,
+                "snapshots": [
+                    {
+                        "frame": int(sample.split(" ", 1)[0]),
+                        "observation_max_abs_error": float(obs),
+                        "action_max_abs_error": float(act),
+                    }
+                    for sample, obs, act in zip(samples, obs_errors, act_errors)
+                ],
+            }
+    if args.json_out:
+        args.json_out.write_text(json.dumps({
+            "passed": True,
+            "policy_sha256": hashlib.sha256(args.policy.read_bytes()).hexdigest(),
+            "config_sha256": hashlib.sha256(args.config.read_bytes()).hexdigest(),
+            "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
+            "snapshots": sum(len(clip["snapshots"]) for clip in results.values()),
+            "observation_tolerance": OBS_TOLERANCE,
+            "action_tolerance": ACTION_TOLERANCE,
+            "observation_max_abs_error": max(clip["observation_max_abs_error"] for clip in results.values()),
+            "action_max_abs_error": max(clip["action_max_abs_error"] for clip in results.values()),
+            "clips": results,
+        }, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

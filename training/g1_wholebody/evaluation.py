@@ -268,6 +268,7 @@ def body_errors(actual, target):
     return {
         "anchor_pos": (actual.pos[:, 0] - target.pos[:, 0]).norm(dim=-1) * 1000,
         "anchor_ori": torch.rad2deg(quat_angle(actual.quat[:, 0], target.quat[:, 0])),
+        "world_body_pos": (actual.pos[:, 1:] - target.pos[:, 1:]).norm(dim=-1) * 1000,
         "body_pos": (actual.pos[:, 1:] - pos).norm(dim=-1) * 1000,
         "body_ori": torch.rad2deg(quat_angle(actual.quat[:, 1:], quat)),
         "body_lin_vel_sq": squared_norm(actual.lin_vel[:, 1:] - quat_rotate(yaw, target.lin_vel[:, 1:])),
@@ -296,7 +297,7 @@ class TrackingMetrics:
         else:
             errors = {
                 name: torch.zeros(1, len(TRACK_BODY_NAMES) - 1)
-                for name in ("body_pos", "body_ori", "body_lin_vel_sq", "body_ang_vel_sq")
+                for name in ("world_body_pos", "body_pos", "body_ori", "body_lin_vel_sq", "body_ang_vel_sq")
             }
             errors.update(anchor_pos=torch.zeros(1), anchor_ori=torch.zeros(1))
 
@@ -307,6 +308,7 @@ class TrackingMetrics:
             "anchor_ori_mean_deg": errors["anchor_ori"].mean().item(),
             "mpkpe_mean_mm": mpkpe.mean().item(),
             "mpkpe_max_mm": mpkpe.max().item(),
+            "world_mpkpe_mean_mm": errors["world_body_pos"].mean().item(),
             "body_ori_mean_deg": errors["body_ori"].mean().item(),
             "body_lin_vel_rmse_mps": errors["body_lin_vel_sq"].mean().sqrt().item(),
             "body_ang_vel_rmse_rads": errors["body_ang_vel_sq"].mean().sqrt().item(),
@@ -325,7 +327,7 @@ class TrackingMetrics:
 
 
 @torch.inference_mode()
-def evaluate(engine, config, motion, actor, args):
+def evaluate(engine, config, motion, actor, args, *, rng=None):
     """Evaluate frame 0 and each post-step state through the final reference frame."""
     frames = torch.arange(motion.num_frames)
     ref = select_body_state(motion.frame(frames), body_indices(motion.body_names))
@@ -334,7 +336,8 @@ def evaluate(engine, config, motion, actor, args):
     translation[:, 2] = 0
     targets = align_reference(ref, alignment, translation)
 
-    rng = np.random.default_rng(SEED)
+    if rng is None:
+        rng = np.random.default_rng(SEED)
     metrics = TrackingMetrics()
     trials = []
     limits = engine.soft_joint_limits
