@@ -437,6 +437,7 @@ def combine_advantages(
     advantages,
     reward_weights,
     critic_mode,
+    rewards=None,
 ):
     normalized = normalize_advantages(
         advantages
@@ -452,9 +453,51 @@ def combine_advantages(
                 "Multi mode requires four heads"
             )
 
+        # Prevent low-signal critic residuals from
+        # becoming unit-variance policy advantages.
+        std = advantages.std(
+            dim=(0, 1),
+            unbiased=False,
+            keepdim=True,
+        )
+
+        active = (std >= 1e-3) & (weights > 0)
+
+        if rewards is not None:
+            if rewards.shape != advantages.shape:
+                raise ValueError(
+                    "Reward/advantage shape mismatch"
+                )
+
+            reward_signal = rewards.abs().amax(
+                dim=(0, 1), keepdim=True
+            )
+
+            active = active & (reward_signal >= 1e-6)
+
+        normalized = torch.where(
+            active,
+            normalized,
+            torch.zeros_like(normalized),
+        )
+
+        effective_weights = (
+            weights * active.to(advantages.dtype)
+        )
+
+        total_weight = effective_weights.sum(
+            dim=-1, keepdim=True
+        )
+
+        denominator = torch.where(
+            total_weight > 0,
+            total_weight,
+            torch.ones_like(total_weight),
+        )
+
         combined = (
-            normalized * weights
-        ).sum(dim=-1, keepdim=True)
+            normalized * effective_weights
+        ).sum(dim=-1, keepdim=True) / denominator
 
     elif critic_mode == "single":
         if advantages.shape[-1] != 1:
@@ -598,6 +641,7 @@ class RolloutBuffer:
             advantages,
             reward_weights,
             self.critic_mode,
+            rewards=rewards,
         )
 
         d["advantages_raw"] = advantages

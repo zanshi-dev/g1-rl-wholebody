@@ -603,23 +603,109 @@ def test_constant_advantage_is_finite():
 
 
 def test_weighted_advantage_combination():
-    advantages = torch.randn(5, 3, 4)
+    base = torch.arange(6, dtype=torch.float32).reshape(3, 2, 1)
 
-    weights = torch.tensor([
-        1., 0.5, 0.2, 0.8
-    ])
+    advantages = torch.cat(
+        (base, -base, base.square(), -base.square()),
+        dim=-1,
+    )
+
+    weights = torch.tensor([1., 2., 3., 4.])
+    rewards = torch.ones_like(advantages)
 
     combined, normalized = combine_advantages(
-        advantages, weights, "multi"
+        advantages, weights, "multi", rewards=rewards
     )
 
     expected = (
-        normalized * weights
-    ).sum(dim=-1, keepdim=True)
+        normalize_advantages(advantages) * weights
+    ).sum(dim=-1, keepdim=True) / weights.sum()
+
+    torch.testing.assert_close(combined, expected)
+    torch.testing.assert_close(
+        normalized, normalize_advantages(advantages)
+    )
+
+
+def test_multi_advantage_masks_zero_reward_group():
+    base = torch.arange(6, dtype=torch.float32).reshape(3, 2, 1)
+
+    advantages = torch.cat(
+        (base, base * 0.01, -base, base * 0.02),
+        dim=-1,
+    )
+
+    rewards = torch.ones_like(advantages)
+    rewards[..., 1] = 0.0
+    rewards[..., 3] = 0.0
+
+    combined, normalized = combine_advantages(
+        advantages, [1., 1., 2., 1.], "multi",
+        rewards=rewards,
+    )
+
+    assert torch.count_nonzero(normalized[..., 1]) == 0
+    assert torch.count_nonzero(normalized[..., 3]) == 0
+
+    expected = (
+        normalized[..., 0:1] + 2 * normalized[..., 2:3]
+    ) / 3
+
+    torch.testing.assert_close(combined, expected)
+
+
+def test_multi_advantage_masks_low_variance_and_tiny_reward():
+    base = torch.arange(6, dtype=torch.float32).reshape(3, 2, 1)
+
+    advantages = torch.cat(
+        (base, base * 1e-5, -base, base),
+        dim=-1,
+    )
+
+    rewards = torch.ones_like(advantages)
+    rewards[..., 2] = 1e-8
+
+    combined, normalized = combine_advantages(
+        advantages, [1., 1., 1., 0.], "multi",
+        rewards=rewards,
+    )
+
+    assert torch.count_nonzero(normalized[..., 1:]) == 0
 
     torch.testing.assert_close(
-        combined, expected
+        combined, normalize_advantages(base)
     )
+
+
+def test_multi_advantage_all_inactive_is_finite_zero():
+    advantages = torch.randn(4, 3, 4)
+    rewards = torch.zeros_like(advantages)
+
+    combined, normalized = combine_advantages(
+        advantages, [1., 1., 1., 1.], "multi",
+        rewards=rewards,
+    )
+
+    assert torch.isfinite(combined).all()
+    assert torch.count_nonzero(combined) == 0
+    assert torch.count_nonzero(normalized) == 0
+
+
+def test_single_advantage_contract_unchanged():
+    advantages = torch.arange(
+        6, dtype=torch.float32
+    ).reshape(3, 2, 1) * 1e-4
+
+    combined, normalized = combine_advantages(
+        advantages, [1., 1., 1., 1.], "single",
+        rewards=torch.zeros_like(advantages),
+    )
+
+    expected = normalize_advantages(advantages)
+
+    torch.testing.assert_close(normalized, expected)
+    torch.testing.assert_close(combined, expected)
+
 
 
 def test_single_critic_reward_weights():
